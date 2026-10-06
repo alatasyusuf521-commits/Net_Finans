@@ -107,7 +107,7 @@ namespace MuhasebeOtomasyonu.Services
                     }
 
                     // Devir bakiyesi varsa en başa açılış satırı ekle
-                    if (devirBakiye > 0)
+                    if (devirBakiye != 0)
                     {
                         hareketler.Add(new CariHareket
                         {
@@ -117,8 +117,8 @@ namespace MuhasebeOtomasyonu.Services
                             IslemTarihi       = new DateTime(aktifDonem, 1, 1, 0, 0, 0),
                             IslemTuru         = "Devir Bakiye",
                             Aciklama          = $"{aktifDonem - 1} yılından devreden bakiye",
-                            Borc              = devirBakiye,
-                            Alacak            = 0m,
+                            Borc              = devirBakiye > 0 ? devirBakiye : 0m,
+                            Alacak            = devirBakiye < 0 ? Math.Abs(devirBakiye) : 0m,
                             YuruyenBakiye     = 0m,
                             KaydedenKullanici = "Sistem"
                         });

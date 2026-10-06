@@ -240,7 +240,6 @@ namespace MuhasebeOtomasyonu.Forms
             if (dgvCariler.Columns["Eposta"] != null) dgvCariler.Columns["Eposta"].Visible = false;
             if (dgvCariler.Columns["Adres"] != null) dgvCariler.Columns["Adres"].Visible = false;
             if (dgvCariler.Columns["BorclanmaAySayisi"] != null) dgvCariler.Columns["BorclanmaAySayisi"].Visible = false;
-            if (dgvCariler.Columns["ToplamBorc"] != null) dgvCariler.Columns["ToplamBorc"].Visible = false;
 
             if (dgvCariler.Columns["CariKodu"] != null)
             {
@@ -277,22 +276,14 @@ namespace MuhasebeOtomasyonu.Forms
                 dgvCariler.Columns["DevirBakiye"].Width = 120;
             }
 
-            if (dgvCariler.Columns["ToplamBorcDevirli"] != null)
+            if (dgvCariler.Columns["ToplamBorc"] != null)
             {
-                dgvCariler.Columns["ToplamBorcDevirli"].HeaderText = "Toplam Borç";
-                dgvCariler.Columns["ToplamBorcDevirli"].DefaultCellStyle.Format = "C2";
-                dgvCariler.Columns["ToplamBorcDevirli"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-                dgvCariler.Columns["ToplamBorcDevirli"].DefaultCellStyle.ForeColor = Color.DarkRed;
-                dgvCariler.Columns["ToplamBorcDevirli"].Width = 130;
-                
-                foreach (DataGridViewRow row in dgvCariler.Rows)
-                {
-                    if (row.DataBoundItem is CariBakiyeView item)
-                    {
-                        // ToplamBorc artık servisten dinamik olarak geliyor (AylikUcret + DevirBakiye + Ek Borçlar)
-                        row.Cells["ToplamBorcDevirli"].Value = item.ToplamBorc;
-                    }
-                }
+                dgvCariler.Columns["ToplamBorc"].Visible = true;
+                dgvCariler.Columns["ToplamBorc"].HeaderText = "Toplam Borç";
+                dgvCariler.Columns["ToplamBorc"].DefaultCellStyle.Format = "C2";
+                dgvCariler.Columns["ToplamBorc"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                dgvCariler.Columns["ToplamBorc"].DefaultCellStyle.ForeColor = Color.DarkRed;
+                dgvCariler.Columns["ToplamBorc"].Width = 130;
             }
 
             if (dgvCariler.Columns["ToplamAlacak"] != null)
@@ -311,15 +302,6 @@ namespace MuhasebeOtomasyonu.Forms
                 dgvCariler.Columns["Bakiye"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
                 dgvCariler.Columns["Bakiye"].DefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
                 dgvCariler.Columns["Bakiye"].Width = 140;
-                
-                foreach (DataGridViewRow row in dgvCariler.Rows)
-                {
-                    if (row.DataBoundItem is CariBakiyeView item)
-                    {
-                        // Bakiye artık servisten dinamik olarak geliyor
-                        row.Cells["Bakiye"].Value = item.Bakiye;
-                    }
-                }
             }
 
             AltToplamlariGuncelle(liste);
@@ -519,15 +501,13 @@ namespace MuhasebeOtomasyonu.Forms
                     MessageBoxIcon.Information);
 
                 // Otomatik olarak yeni devredilen döneme geç
+                _aktifDonem = hedefYil;
                 if (cmbDonem.Items.Contains(hedefYil.ToString()))
                 {
                     cmbDonem.SelectedItem = hedefYil.ToString();
                 }
-                else
-                {
-                    DonemeGoreButonlariGuncelle(_aktifDonem);
-                    ListeyiYukle();
-                }
+                DonemeGoreButonlariGuncelle(hedefYil);
+                ListeyiYukle(hedefYil);
             }
             catch (Exception ex)
             {
@@ -589,8 +569,15 @@ namespace MuhasebeOtomasyonu.Forms
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
-                cmbDonem.SelectedIndex = 0;
                 _aktifDonem = eskiYil;
+                if (cmbDonem.Items.Contains(eskiYil.ToString()))
+                {
+                    cmbDonem.SelectedItem = eskiYil.ToString();
+                }
+                else if (cmbDonem.Items.Count > 0)
+                {
+                    cmbDonem.SelectedIndex = 0;
+                }
                 DonemeGoreButonlariGuncelle(eskiYil);
                 ListeyiYukle(eskiYil);
             }

@@ -31,6 +31,7 @@ namespace MuhasebeOtomasyonu.Services
                             WHERE h.CariId = c.Id
                               AND h.IslemTipi = 'Borc'
                               AND h.Aciklama NOT LIKE 'Otomatik Aylık Muhasebe Ücreti Borçlandırma%'
+                              AND CAST(strftime('%Y', h.IslemTarihi) AS INTEGER) = @Yil
                         ), 0)
                     ) AS ToplamBorc,
                     COALESCE((
@@ -38,6 +39,7 @@ namespace MuhasebeOtomasyonu.Services
                         FROM CariHareketler h
                         WHERE h.CariId = c.Id
                           AND h.IslemTipi = 'Tahsilat'
+                          AND CAST(strftime('%Y', h.IslemTarihi) AS INTEGER) = @Yil
                     ), 0) AS ToplamAlacak,
                     (
                         COALESCE(c.AylikUcret, 0) +
@@ -48,12 +50,14 @@ namespace MuhasebeOtomasyonu.Services
                             WHERE h.CariId = c.Id
                               AND h.IslemTipi = 'Borc'
                               AND h.Aciklama NOT LIKE 'Otomatik Aylık Muhasebe Ücreti Borçlandırma%'
+                              AND CAST(strftime('%Y', h.IslemTarihi) AS INTEGER) = @Yil
                         ), 0) -
                         COALESCE((
                             SELECT SUM(h.Tutar)
                             FROM CariHareketler h
                             WHERE h.CariId = c.Id
                               AND h.IslemTipi = 'Tahsilat'
+                              AND CAST(strftime('%Y', h.IslemTarihi) AS INTEGER) = @Yil
                         ), 0)
                     ) AS Bakiye
                 FROM Cariler c
@@ -99,6 +103,7 @@ namespace MuhasebeOtomasyonu.Services
                             WHERE h.CariId = c.Id
                               AND h.IslemTipi = 'Borc'
                               AND h.Aciklama NOT LIKE 'Otomatik Aylık Muhasebe Ücreti Borçlandırma%'
+                              AND CAST(strftime('%Y', h.IslemTarihi) AS INTEGER) = @Yil
                         ), 0)
                     ) AS ToplamBorc,
                     COALESCE((
@@ -106,6 +111,7 @@ namespace MuhasebeOtomasyonu.Services
                         FROM CariHareketler h
                         WHERE h.CariId = c.Id
                           AND h.IslemTipi = 'Tahsilat'
+                          AND CAST(strftime('%Y', h.IslemTarihi) AS INTEGER) = @Yil
                     ), 0) AS ToplamAlacak,
                     (
                         COALESCE(c.AylikUcret, 0) +
@@ -116,12 +122,14 @@ namespace MuhasebeOtomasyonu.Services
                             WHERE h.CariId = c.Id
                               AND h.IslemTipi = 'Borc'
                               AND h.Aciklama NOT LIKE 'Otomatik Aylık Muhasebe Ücreti Borçlandırma%'
+                              AND CAST(strftime('%Y', h.IslemTarihi) AS INTEGER) = @Yil
                         ), 0) -
                         COALESCE((
                             SELECT SUM(h.Tutar)
                             FROM CariHareketler h
                             WHERE h.CariId = c.Id
                               AND h.IslemTipi = 'Tahsilat'
+                              AND CAST(strftime('%Y', h.IslemTarihi) AS INTEGER) = @Yil
                         ), 0)
                     ) AS Bakiye
                 FROM Cariler c
@@ -570,15 +578,27 @@ namespace MuhasebeOtomasyonu.Services
 
                         string sqlCariler = @"
                             SELECT 
-                                Id, 
-                                COALESCE(AylikUcret, 0) AS AylikUcret,
-                                COALESCE(DevirBakiye, 0) AS DevirBakiye,
-                                COALESCE(ToplamBorc, 0) AS ToplamBorc,
-                                COALESCE(ToplamAlacak, 0) AS ToplamAlacak,
-                                COALESCE(Bakiye, 0) AS Bakiye
-                            FROM Cariler 
-                            WHERE Durum = 1 
-                              AND (SonDevirTarihi IS NULL OR CAST(strftime('%Y', SonDevirTarihi) AS INTEGER) < @KaynakYil)";
+                                c.Id, 
+                                COALESCE(c.AylikUcret, 0) AS AylikUcret,
+                                COALESCE(c.DevirBakiye, 0) AS DevirBakiye,
+                                COALESCE((
+                                    SELECT SUM(h.Tutar)
+                                    FROM CariHareketler h
+                                    WHERE h.CariId = c.Id
+                                      AND h.IslemTipi = 'Borc'
+                                      AND h.Aciklama NOT LIKE 'Otomatik Aylık Muhasebe Ücreti Borçlandırma%'
+                                      AND CAST(strftime('%Y', h.IslemTarihi) AS INTEGER) = @KaynakYil
+                                ), 0) AS KaynakEkBorclar,
+                                COALESCE((
+                                    SELECT SUM(h.Tutar)
+                                    FROM CariHareketler h
+                                    WHERE h.CariId = c.Id
+                                      AND h.IslemTipi = 'Tahsilat'
+                                      AND CAST(strftime('%Y', h.IslemTarihi) AS INTEGER) = @KaynakYil
+                                ), 0) AS KaynakTahsilatlar
+                            FROM Cariler c
+                            WHERE c.Durum = 1 
+                              AND (c.SonDevirTarihi IS NULL OR CAST(strftime('%Y', c.SonDevirTarihi) AS INTEGER) < @KaynakYil)";
 
                         var cariler = conn.Query<dynamic>(sqlCariler, new { KaynakYil = kaynakYil }, transaction: transaction).ToList();
 
@@ -587,10 +607,11 @@ namespace MuhasebeOtomasyonu.Services
                             int cariId = Convert.ToInt32(cari.Id);
                             decimal aylikUcret = Convert.ToDecimal(cari.AylikUcret);
                             decimal eskiDevirBakiye = Convert.ToDecimal(cari.DevirBakiye);
-                            decimal eskiToplamAlacak = Convert.ToDecimal(cari.ToplamAlacak);
+                            decimal kaynakEkBorclar = Convert.ToDecimal(cari.KaynakEkBorclar);
+                            decimal eskiToplamAlacak = Convert.ToDecimal(cari.KaynakTahsilatlar);
                             
-                            // Gerçek Eski Toplam Borç: Yıllık Ücret + Devir Bakiye
-                            decimal eskiToplamBorc = aylikUcret + eskiDevirBakiye;
+                            // Gerçek Eski Toplam Borç: Yıllık Ücret + Devir Bakiye + Kaynak Yılın Manuel Ek Borçları
+                            decimal eskiToplamBorc = aylikUcret + eskiDevirBakiye + kaynakEkBorclar;
                             
                             // Yeni Devir Bakiye = Devreden Net Kalan Bakiye
                             decimal kalanBakiye = eskiToplamBorc - eskiToplamAlacak;
@@ -600,9 +621,9 @@ namespace MuhasebeOtomasyonu.Services
                                 UPDATE Cariler 
                                 SET 
                                     DevirBakiye = @YeniDevirBakiye,
-                                    ToplamBorc = @YeniDevirBakiye,
+                                    ToplamBorc = @YeniDevirBakiye + @AylikUcret,
                                     ToplamAlacak = 0,
-                                    Bakiye = @YeniDevirBakiye,
+                                    Bakiye = @YeniDevirBakiye + @AylikUcret,
                                     SonDevirTarihi = datetime('now', 'localtime'),
                                     Donem = @HedefYil
                                 WHERE Id = @CariID";
@@ -611,6 +632,7 @@ namespace MuhasebeOtomasyonu.Services
                             {
                                 CariID = cariId,
                                 YeniDevirBakiye = yeniDevirBakiye,
+                                AylikUcret = aylikUcret,
                                 HedefYil = hedefYil
                             }, transaction: transaction);
 
