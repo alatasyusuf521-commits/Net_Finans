@@ -208,17 +208,69 @@ namespace MuhasebeOtomasyonu.Forms
                 return;
             }
 
-            _printRowIndex = 0; // her yazdırmada baştan başla
+            try
+            {
+                _printRowIndex = 0; // her yazdırmada baştan başla
 
-            PrintDocument printDoc = new PrintDocument();
-            printDoc.BeginPrint += (s, ev) => { _printRowIndex = 0; };
-            printDoc.PrintPage += PrintDoc_PrintPage;
+                PrintDocument printDoc = new PrintDocument();
+                printDoc.BeginPrint += (s, ev) => { _printRowIndex = 0; };
+                printDoc.PrintPage += PrintDoc_PrintPage;
 
-            PrintPreviewDialog printPreview = new PrintPreviewDialog();
-            printPreview.Document = printDoc;
-            printPreview.Width = 800;
-            printPreview.Height = 600;
-            printPreview.ShowDialog();
+                // Bilgisayarda geçerli bir varsayılan yazıcı yoksa doğrudan Yazıcı Seçim Penceresi aç
+                if (!printDoc.PrinterSettings.IsValid)
+                {
+                    using (PrintDialog initDialog = new PrintDialog())
+                    {
+                        initDialog.Document = printDoc;
+                        initDialog.UseEXDialog = true;
+                        if (initDialog.ShowDialog() != DialogResult.OK)
+                        {
+                            return;
+                        }
+                    }
+                }
+
+                PrintPreviewDialog printPreview = new PrintPreviewDialog();
+                printPreview.Document = printDoc;
+                printPreview.Width = 800;
+                printPreview.Height = 600;
+
+                // Baskı Önizleme ekranındaki yazıcı butonuna tıklandığında Yazıcı Seçim Penceresi'ni aç
+                ToolStrip toolStrip = printPreview.Controls.OfType<ToolStrip>().FirstOrDefault();
+                if (toolStrip != null && toolStrip.Items.Count > 0)
+                {
+                    ToolStripItem defaultPrintBtn = toolStrip.Items[0];
+                    ToolStripButton customPrintBtn = new ToolStripButton
+                    {
+                        Image = defaultPrintBtn.Image,
+                        DisplayStyle = ToolStripItemDisplayStyle.Image,
+                        ToolTipText = "Yazıcı Seç ve Yazdır"
+                    };
+
+                    customPrintBtn.Click += (s, ev) =>
+                    {
+                        using (PrintDialog printDialog = new PrintDialog())
+                        {
+                            printDialog.Document = printDoc;
+                            printDialog.UseEXDialog = true;
+
+                            if (printDialog.ShowDialog(printPreview) == DialogResult.OK)
+                            {
+                                printDoc.Print();
+                            }
+                        }
+                    };
+
+                    toolStrip.Items.RemoveAt(0);
+                    toolStrip.Items.Insert(0, customPrintBtn);
+                }
+
+                printPreview.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Yazdırma başlatılırken bir hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void PrintDoc_PrintPage(object sender, PrintPageEventArgs e)
