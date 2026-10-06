@@ -1,5 +1,6 @@
 using System;
 using System.Windows.Forms;
+using MuhasebeOtomasyonu.Data;
 using MuhasebeOtomasyonu.Forms;
 
 namespace MuhasebeOtomasyonu
@@ -14,6 +15,10 @@ namespace MuhasebeOtomasyonu
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+
+            // Veritabanı ve tabloların otomatik ilklendirilmesi (Auto-Init)
+            DbHelper.InitializeDatabase();
+
             Application.Run(new FormMain());
         }
     }

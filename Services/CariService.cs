@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SQLite;
 using System.Linq;
 using Dapper;
-using Microsoft.Data.SqlClient;
 using MuhasebeOtomasyonu.Data;
 using MuhasebeOtomasyonu.Models;
 
@@ -15,23 +15,51 @@ namespace MuhasebeOtomasyonu.Services
         {
             string sql = @"
                 SELECT 
-                    Id AS CariID, 
-                    CariKod AS CariKodu, 
-                    Unvan, 
-                    Telefon, 
-                    AylikUcret,
-                    BorclanmaAySayisi, 
-                    DevirBakiye, 
-                    ToplamBorc, 
-                    ToplamAlacak,
-                    (ToplamBorc - ToplamAlacak) AS Bakiye
-                FROM Cariler
-                WHERE Durum = 1";
-
-            // Donem kolonu devir sonrası hedef yıla set edilir — en güvenli filtre
-            sql += " AND Donem = @Yil";
-
-            sql += " ORDER BY Id ASC;";
+                    c.Id AS CariID,
+                    c.CariKod AS CariKodu,
+                    c.Unvan,
+                    c.Telefon,
+                    c.AylikUcret,
+                    c.BorclanmaAySayisi,
+                    COALESCE(c.DevirBakiye, 0) AS DevirBakiye,
+                    (
+                        COALESCE(c.AylikUcret, 0) +
+                        COALESCE(c.DevirBakiye, 0) +
+                        COALESCE((
+                            SELECT SUM(h.Tutar)
+                            FROM CariHareketler h
+                            WHERE h.CariId = c.Id
+                              AND h.IslemTipi = 'Borc'
+                              AND h.Aciklama NOT LIKE 'Otomatik Aylık Muhasebe Ücreti Borçlandırma%'
+                        ), 0)
+                    ) AS ToplamBorc,
+                    COALESCE((
+                        SELECT SUM(h.Tutar)
+                        FROM CariHareketler h
+                        WHERE h.CariId = c.Id
+                          AND h.IslemTipi = 'Tahsilat'
+                    ), 0) AS ToplamAlacak,
+                    (
+                        COALESCE(c.AylikUcret, 0) +
+                        COALESCE(c.DevirBakiye, 0) +
+                        COALESCE((
+                            SELECT SUM(h.Tutar)
+                            FROM CariHareketler h
+                            WHERE h.CariId = c.Id
+                              AND h.IslemTipi = 'Borc'
+                              AND h.Aciklama NOT LIKE 'Otomatik Aylık Muhasebe Ücreti Borçlandırma%'
+                        ), 0) -
+                        COALESCE((
+                            SELECT SUM(h.Tutar)
+                            FROM CariHareketler h
+                            WHERE h.CariId = c.Id
+                              AND h.IslemTipi = 'Tahsilat'
+                        ), 0)
+                    ) AS Bakiye
+                FROM Cariler c
+                WHERE c.Durum = 1
+                  AND c.Donem = @Yil
+                ORDER BY c.Id ASC;";
 
             try
             {
@@ -55,24 +83,52 @@ namespace MuhasebeOtomasyonu.Services
 
             string sql = @"
                 SELECT 
-                    Id AS CariID, 
-                    CariKod AS CariKodu, 
-                    Unvan, 
-                    Telefon, 
-                    AylikUcret,
-                    BorclanmaAySayisi, 
-                    DevirBakiye, 
-                    ToplamBorc, 
-                    ToplamAlacak,
-                    (ToplamBorc - ToplamAlacak) AS Bakiye
-                FROM Cariler
-                WHERE Durum = 1
-                  AND (Unvan LIKE @Metin OR CariKod LIKE @Metin)";
-
-            // Donem kolonu devir sonrası hedef yıla set edilir — en güvenli filtre
-            sql += " AND Donem = @Yil";
-
-            sql += " ORDER BY Id ASC;";
+                    c.Id AS CariID,
+                    c.CariKod AS CariKodu,
+                    c.Unvan,
+                    c.Telefon,
+                    c.AylikUcret,
+                    c.BorclanmaAySayisi,
+                    COALESCE(c.DevirBakiye, 0) AS DevirBakiye,
+                    (
+                        COALESCE(c.AylikUcret, 0) +
+                        COALESCE(c.DevirBakiye, 0) +
+                        COALESCE((
+                            SELECT SUM(h.Tutar)
+                            FROM CariHareketler h
+                            WHERE h.CariId = c.Id
+                              AND h.IslemTipi = 'Borc'
+                              AND h.Aciklama NOT LIKE 'Otomatik Aylık Muhasebe Ücreti Borçlandırma%'
+                        ), 0)
+                    ) AS ToplamBorc,
+                    COALESCE((
+                        SELECT SUM(h.Tutar)
+                        FROM CariHareketler h
+                        WHERE h.CariId = c.Id
+                          AND h.IslemTipi = 'Tahsilat'
+                    ), 0) AS ToplamAlacak,
+                    (
+                        COALESCE(c.AylikUcret, 0) +
+                        COALESCE(c.DevirBakiye, 0) +
+                        COALESCE((
+                            SELECT SUM(h.Tutar)
+                            FROM CariHareketler h
+                            WHERE h.CariId = c.Id
+                              AND h.IslemTipi = 'Borc'
+                              AND h.Aciklama NOT LIKE 'Otomatik Aylık Muhasebe Ücreti Borçlandırma%'
+                        ), 0) -
+                        COALESCE((
+                            SELECT SUM(h.Tutar)
+                            FROM CariHareketler h
+                            WHERE h.CariId = c.Id
+                              AND h.IslemTipi = 'Tahsilat'
+                        ), 0)
+                    ) AS Bakiye
+                FROM Cariler c
+                WHERE c.Durum = 1
+                  AND (c.Unvan LIKE @Metin OR c.CariKod LIKE @Metin)
+                  AND c.Donem = @Yil
+                ORDER BY c.Id ASC;";
 
             try
             {
@@ -111,7 +167,7 @@ namespace MuhasebeOtomasyonu.Services
 
         public bool Ekle(Cari cari)
         {
-            // INSERT sonrası yeni ID'yi SCOPE_IDENTITY ile alıyoruz
+            // INSERT sonrası yeni ID'yi last_insert_rowid() ile alıyoruz
             const string sql = @"
                 INSERT INTO Cariler 
                 (CariKod, Unvan, YetkiliKisi, Telefon, Eposta, Adres, AylikUcret, 
@@ -120,8 +176,8 @@ namespace MuhasebeOtomasyonu.Services
                 VALUES 
                 (@CariKodu, @Unvan, @YetkiliKisi, @Telefon, @Eposta, @Adres, @AylikUcret, 
                  @BorclanmaAySayisi, @DevirBakiye, @ToplamBorc, @ToplamTahsilat, @Bakiye, 
-                 GETDATE(), 1, @Donem);
-                SELECT CAST(SCOPE_IDENTITY() AS INT);";
+                 datetime('now', 'localtime'), 1, @Donem);
+                SELECT last_insert_rowid();";
 
             try
             {
@@ -215,12 +271,11 @@ namespace MuhasebeOtomasyonu.Services
             if (_kolonKontrolYapildi) return;
             try
             {
-                string sql = @"
-                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('Cariler') AND name = 'SilinmeTarihi')
-                    BEGIN
-                        ALTER TABLE Cariler ADD SilinmeTarihi DATETIME NULL;
-                    END";
-                conn.Execute(sql, transaction: transaction);
+                var columns = conn.Query<string>("SELECT name FROM pragma_table_info('Cariler')", transaction: transaction);
+                if (!columns.Any(c => c.Equals("SilinmeTarihi", StringComparison.OrdinalIgnoreCase)))
+                {
+                    conn.Execute("ALTER TABLE Cariler ADD COLUMN SilinmeTarihi TEXT NULL;", transaction: transaction);
+                }
                 _kolonKontrolYapildi = true;
             }
             catch { }
@@ -233,7 +288,7 @@ namespace MuhasebeOtomasyonu.Services
             using (var conn = DbHelper.GetConnection())
             {
                 SilinmeTarihiKolonKontrol(conn);
-                const string sql = "UPDATE Cariler SET Durum = 0, SilinmeTarihi = GETDATE() WHERE Id = @CariID";
+                const string sql = "UPDATE Cariler SET Durum = 0, SilinmeTarihi = datetime('now', 'localtime') WHERE Id = @CariID";
                 int rows = conn.Execute(sql, new { CariID = cariId });
                 return rows > 0;
             }
@@ -384,7 +439,7 @@ namespace MuhasebeOtomasyonu.Services
                         {
                             string sqlEskiSilinenler = @"
                                 SELECT Id FROM Cariler 
-                                WHERE Durum = 0 AND SilinmeTarihi IS NOT NULL AND SilinmeTarihi < DATEADD(day, -30, GETDATE())";
+                                WHERE Durum = 0 AND SilinmeTarihi IS NOT NULL AND SilinmeTarihi < datetime('now', '-30 days', 'localtime')";
 
                             var silinecekIdler = conn.Query<int>(sqlEskiSilinenler, transaction: transaction).ToList();
 
@@ -444,7 +499,7 @@ namespace MuhasebeOtomasyonu.Services
         public string OtomatikCariKoduUret()
         {
             const string sql = @"
-                SELECT MAX(CAST(SUBSTRING(CariKod, 5, LEN(CariKod)-4) AS INT)) 
+                SELECT MAX(CAST(substr(CariKod, 5) AS INTEGER)) 
                 FROM Cariler;";
 
             try
@@ -499,35 +554,37 @@ namespace MuhasebeOtomasyonu.Services
                 {
                     try
                     {
-                        // CariDevirArsiv tablosunda EskiToplamBorc ve EskiToplamAlacak kolonları yoksa dinamik ekle
-                        string sqlKolonEklemeler = @"
-                            IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('CariDevirArsiv') AND name = 'EskiToplamBorc')
-                            BEGIN
-                                ALTER TABLE CariDevirArsiv ADD EskiToplamBorc DECIMAL(18,2) NULL;
-                            END
-                            IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('CariDevirArsiv') AND name = 'EskiToplamAlacak')
-                            BEGIN
-                                ALTER TABLE CariDevirArsiv ADD EskiToplamAlacak DECIMAL(18,2) NULL;
-                            END";
-                        conn.Execute(sqlKolonEklemeler, transaction: transaction);
+                        try
+                        {
+                            var cols = conn.Query<string>("SELECT name FROM pragma_table_info('CariDevirArsiv')", transaction: transaction);
+                            if (!cols.Any(c => c.Equals("EskiToplamBorc", StringComparison.OrdinalIgnoreCase)))
+                            {
+                                conn.Execute("ALTER TABLE CariDevirArsiv ADD COLUMN EskiToplamBorc NUMERIC NULL;", transaction: transaction);
+                            }
+                            if (!cols.Any(c => c.Equals("EskiToplamAlacak", StringComparison.OrdinalIgnoreCase)))
+                            {
+                                conn.Execute("ALTER TABLE CariDevirArsiv ADD COLUMN EskiToplamAlacak NUMERIC NULL;", transaction: transaction);
+                            }
+                        }
+                        catch { }
 
                         string sqlCariler = @"
                             SELECT 
                                 Id, 
-                                ISNULL(AylikUcret, 0) AS AylikUcret,
-                                ISNULL(DevirBakiye, 0) AS DevirBakiye,
-                                ISNULL(ToplamBorc, 0) AS ToplamBorc,
-                                ISNULL(ToplamAlacak, 0) AS ToplamAlacak,
-                                ISNULL(Bakiye, 0) AS Bakiye
+                                COALESCE(AylikUcret, 0) AS AylikUcret,
+                                COALESCE(DevirBakiye, 0) AS DevirBakiye,
+                                COALESCE(ToplamBorc, 0) AS ToplamBorc,
+                                COALESCE(ToplamAlacak, 0) AS ToplamAlacak,
+                                COALESCE(Bakiye, 0) AS Bakiye
                             FROM Cariler 
                             WHERE Durum = 1 
-                              AND (SonDevirTarihi IS NULL OR YEAR(SonDevirTarihi) < @KaynakYil)";
+                              AND (SonDevirTarihi IS NULL OR CAST(strftime('%Y', SonDevirTarihi) AS INTEGER) < @KaynakYil)";
 
                         var cariler = conn.Query<dynamic>(sqlCariler, new { KaynakYil = kaynakYil }, transaction: transaction).ToList();
 
                         foreach (var cari in cariler)
                         {
-                            int cariId = cari.Id;
+                            int cariId = Convert.ToInt32(cari.Id);
                             decimal aylikUcret = Convert.ToDecimal(cari.AylikUcret);
                             decimal eskiDevirBakiye = Convert.ToDecimal(cari.DevirBakiye);
                             decimal eskiToplamAlacak = Convert.ToDecimal(cari.ToplamAlacak);
@@ -546,7 +603,7 @@ namespace MuhasebeOtomasyonu.Services
                                     ToplamBorc = @YeniDevirBakiye,
                                     ToplamAlacak = 0,
                                     Bakiye = @YeniDevirBakiye,
-                                    SonDevirTarihi = GETDATE(),
+                                    SonDevirTarihi = datetime('now', 'localtime'),
                                     Donem = @HedefYil
                                 WHERE Id = @CariID";
 
@@ -559,7 +616,7 @@ namespace MuhasebeOtomasyonu.Services
 
                             string sqlArsiv = @"
                                 INSERT INTO CariDevirArsiv (CariID, EskiDevirBakiye, YeniDevirBakiye, KalanBakiye, EskiToplamBorc, EskiToplamAlacak, DevirYili, DevirTarihi)
-                                VALUES (@CariID, @EskiDevirBakiye, @YeniDevirBakiye, @KalanBakiye, @EskiToplamBorc, @EskiToplamAlacak, @DevirYili, GETDATE())";
+                                VALUES (@CariID, @EskiDevirBakiye, @YeniDevirBakiye, @KalanBakiye, @EskiToplamBorc, @EskiToplamAlacak, @DevirYili, datetime('now', 'localtime'))";
 
                             conn.Execute(sqlArsiv, new
                             {
@@ -603,11 +660,11 @@ namespace MuhasebeOtomasyonu.Services
                         string sqlCariler = @"
                             SELECT 
                                 Id, 
-                                ISNULL(AylikUcret, 0) AS AylikUcret,
-                                ISNULL(DevirBakiye, 0) AS DevirBakiye,
-                                ISNULL(ToplamBorc, 0) AS ToplamBorc,
-                                ISNULL(ToplamAlacak, 0) AS ToplamAlacak,
-                                ISNULL(Bakiye, 0) AS Bakiye,
+                                COALESCE(AylikUcret, 0) AS AylikUcret,
+                                COALESCE(DevirBakiye, 0) AS DevirBakiye,
+                                COALESCE(ToplamBorc, 0) AS ToplamBorc,
+                                COALESCE(ToplamAlacak, 0) AS ToplamAlacak,
+                                COALESCE(Bakiye, 0) AS Bakiye,
                                 SonDevirTarihi 
                             FROM Cariler 
                             WHERE SonDevirTarihi IS NOT NULL AND Durum = 1";
@@ -617,7 +674,7 @@ namespace MuhasebeOtomasyonu.Services
                         foreach (var cari in cariler)
                         {
                             string sqlArsiv = @"
-                                SELECT TOP 1 
+                                SELECT 
                                     EskiDevirBakiye,
                                     YeniDevirBakiye,
                                     KalanBakiye,
@@ -627,7 +684,8 @@ namespace MuhasebeOtomasyonu.Services
                                     Id AS ArsivID
                                 FROM CariDevirArsiv 
                                 WHERE CariID = @CariID 
-                                ORDER BY Id DESC";
+                                ORDER BY Id DESC
+                                LIMIT 1";
 
                             var arsiv = conn.QueryFirstOrDefault<dynamic>(sqlArsiv, new { CariID = cari.Id }, transaction: transaction);
 

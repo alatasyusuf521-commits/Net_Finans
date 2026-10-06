@@ -289,7 +289,8 @@ namespace MuhasebeOtomasyonu.Forms
                 {
                     if (row.DataBoundItem is CariBakiyeView item)
                     {
-                        row.Cells["ToplamBorcDevirli"].Value = item.AylikUcret + item.DevirBakiye;
+                        // ToplamBorc artık servisten dinamik olarak geliyor (AylikUcret + DevirBakiye + Ek Borçlar)
+                        row.Cells["ToplamBorcDevirli"].Value = item.ToplamBorc;
                     }
                 }
             }
@@ -315,7 +316,8 @@ namespace MuhasebeOtomasyonu.Forms
                 {
                     if (row.DataBoundItem is CariBakiyeView item)
                     {
-                        row.Cells["Bakiye"].Value = (item.AylikUcret + item.DevirBakiye) - item.ToplamAlacak;
+                        // Bakiye artık servisten dinamik olarak geliyor
+                        row.Cells["Bakiye"].Value = item.Bakiye;
                     }
                 }
             }
@@ -325,7 +327,8 @@ namespace MuhasebeOtomasyonu.Forms
 
         private void AltToplamlariGuncelle(List<CariBakiyeView> liste)
         {
-            decimal genelBorc = liste.Sum(x => x.AylikUcret + x.DevirBakiye);
+            // Tüm değerler artık servisten dinamik olarak hesaplanmış geliyor
+            decimal genelBorc = liste.Sum(x => x.ToplamBorc);
             decimal genelTahsilat = liste.Sum(x => x.ToplamAlacak);
             decimal genelBakiye = genelBorc - genelTahsilat;
 

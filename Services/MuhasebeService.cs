@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SQLite;
 using System.Linq;
-using Microsoft.Data.SqlClient;
 using MuhasebeOtomasyonu.Data;
 using MuhasebeOtomasyonu.Models;
 
@@ -33,13 +33,13 @@ namespace MuhasebeOtomasyonu.Services
                                             Eposta, 
                                             Adres, 
                                             AylikUcret, 
-                                            ISNULL(BorclanmaAySayisi, 1) AS BorclanmaAySayisi, 
+                                            COALESCE(BorclanmaAySayisi, 1) AS BorclanmaAySayisi, 
                                             OlusturmaTarihi AS KayitTarihi, 
                                             Durum 
-                                        FROM Cariler WITH (NOLOCK) 
+                                        FROM Cariler 
                                         WHERE Durum = 1";
 
-                    using (var cmd = new SqlCommand(sqlCariler, conn))
+                    using (var cmd = new SQLiteCommand(sqlCariler, conn))
                     using (var reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -92,8 +92,8 @@ namespace MuhasebeOtomasyonu.Services
 
                     string cariUnvan = string.Empty;
                     decimal devirBakiye = 0m;
-                    using (var cmdCari = new SqlCommand(
-                        "SELECT Unvan, ISNULL(DevirBakiye, 0) AS DevirBakiye FROM Cariler WITH (NOLOCK) WHERE Id = @CariID", conn))
+                    using (var cmdCari = new SQLiteCommand(
+                        "SELECT Unvan, COALESCE(DevirBakiye, 0) AS DevirBakiye FROM Cariler WHERE Id = @CariID", conn))
                     {
                         cmdCari.Parameters.AddWithValue("@CariID", cariId);
                         using (var readerCari = cmdCari.ExecuteReader())
@@ -131,7 +131,7 @@ namespace MuhasebeOtomasyonu.Services
                         WHERE CariID = @CariID 
                         ORDER BY AyIndex ASC";
 
-                    using (var cmd = new SqlCommand(sqlAylik, conn))
+                    using (var cmd = new SQLiteCommand(sqlAylik, conn))
                     {
                         cmd.Parameters.AddWithValue("@CariID", cariId);
                         using (var reader = cmd.ExecuteReader())
@@ -143,7 +143,9 @@ namespace MuhasebeOtomasyonu.Services
 
                                 if (tutar > 0)
                                 {
-                                    DateTime borcTarihi = new DateTime(aktifDonem, ay, 1, 8, 0, 0);
+                                    DateTime borcTarihi = (aktifDonem == DateTime.Now.Year && ay == DateTime.Now.Month)
+                                        ? DateTime.Now
+                                        : new DateTime(aktifDonem, ay, 1, 8, 0, 0);
                                     string ayAdi = borcTarihi.ToString("MMMM yyyy");
 
                                     hareketler.Add(new CariHareket
@@ -174,13 +176,13 @@ namespace MuhasebeOtomasyonu.Services
                             Aciklama,
                             IslemTarihi AS Tarih,
                             KaydedenKullanici
-                        FROM CariHareketler WITH (NOLOCK)
+                        FROM CariHareketler
                         WHERE CariId = @CariID
                           AND IslemTipi = 'Tahsilat'
-                          AND YEAR(IslemTarihi) = @Donem
+                          AND CAST(strftime('%Y', IslemTarihi) AS INTEGER) = @Donem
                         ORDER BY IslemTarihi ASC";
 
-                    using (var cmd = new SqlCommand(sqlTahsilat, conn))
+                    using (var cmd = new SQLiteCommand(sqlTahsilat, conn))
                     {
                         cmd.Parameters.AddWithValue("@CariID", cariId);
                         cmd.Parameters.AddWithValue("@Donem", aktifDonem);
@@ -220,14 +222,14 @@ namespace MuhasebeOtomasyonu.Services
                             Aciklama,
                             IslemTarihi AS Tarih,
                             KaydedenKullanici
-                        FROM CariHareketler WITH (NOLOCK)
+                        FROM CariHareketler
                         WHERE CariId = @CariID
                           AND IslemTipi = 'Borc'
-                          AND YEAR(IslemTarihi) = @Donem
+                          AND CAST(strftime('%Y', IslemTarihi) AS INTEGER) = @Donem
                           AND Aciklama NOT LIKE @OtomatikOnek
                         ORDER BY IslemTarihi ASC";
 
-                    using (var cmd = new SqlCommand(sqlBorc, conn))
+                    using (var cmd = new SQLiteCommand(sqlBorc, conn))
                     {
                         cmd.Parameters.AddWithValue("@CariID", cariId);
                         cmd.Parameters.AddWithValue("@Donem", aktifDonem);
@@ -258,8 +260,13 @@ namespace MuhasebeOtomasyonu.Services
                         }
                     }
 
-                    // Tüm hareketleri tarihe göre sırala
-                    hareketler = hareketler.OrderBy(h => h.IslemTarihi).ThenBy(h => h.HareketID).ToList();
+                    // Tüm hareketleri tarihe ve işlem türü önceliğine göre sırala (Borç > Tahsilat)
+                    hareketler = hareketler
+                        .OrderBy(h => h.IslemTarihi.Date)
+                        .ThenBy(h => h.IslemTuru == "Devir Bakiye" ? 0 : (h.Borc > 0 ? 1 : 2))
+                        .ThenBy(h => h.IslemTarihi)
+                        .ThenBy(h => h.HareketID)
+                        .ToList();
 
                     // Yürüyen bakiyeyi hesapla
                     decimal yuruyenBakiye = 0m;
@@ -289,8 +296,8 @@ namespace MuhasebeOtomasyonu.Services
 
                 var cariListesi = new List<(int CariId, decimal AylikUcret, int BorclanmaAySayisi)>();
 
-                string sqlCariler = "SELECT Id, AylikUcret, ISNULL(BorclanmaAySayisi, 1) AS BorclanmaAySayisi FROM Cariler WITH (NOLOCK) WHERE Durum = 1";
-                using (var cmd = new SqlCommand(sqlCariler, conn))
+                string sqlCariler = "SELECT Id, AylikUcret, COALESCE(BorclanmaAySayisi, 1) AS BorclanmaAySayisi FROM Cariler WHERE Durum = 1";
+                using (var cmd = new SQLiteCommand(sqlCariler, conn))
                 using (var reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
@@ -311,13 +318,13 @@ namespace MuhasebeOtomasyonu.Services
                             if (cari.AylikUcret <= 0) continue;
 
                             string sqlKontrol = @"SELECT COUNT(1) 
-                                                  FROM CariHareketler WITH (NOLOCK)
+                                                  FROM CariHareketler
                                                   WHERE CariId = @CariID 
                                                     AND IslemTipi = 'Borc' 
-                                                    AND MONTH(IslemTarihi) = @Ay 
-                                                    AND YEAR(IslemTarihi) = @Yil";
+                                                    AND CAST(strftime('%m', IslemTarihi) AS INTEGER) = @Ay 
+                                                    AND CAST(strftime('%Y', IslemTarihi) AS INTEGER) = @Yil";
 
-                            using (var cmdKontrol = new SqlCommand(sqlKontrol, conn, transaction))
+                            using (var cmdKontrol = new SQLiteCommand(sqlKontrol, conn, transaction))
                             {
                                 cmdKontrol.Parameters.AddWithValue("@CariID", cari.CariId);
                                 cmdKontrol.Parameters.AddWithValue("@Ay", now.Month);
@@ -330,9 +337,9 @@ namespace MuhasebeOtomasyonu.Services
                             decimal borcTutari = cari.AylikUcret * cari.BorclanmaAySayisi;
 
                             string sqlInsert = @"INSERT INTO CariHareketler (CariId, IslemTipi, IslemTarihi, Aciklama, Borc, Alacak, Tutar) 
-                                                  VALUES (@CariID, 'Borc', GETDATE(), @Aciklama, @BorcTutari, 0, @BorcTutari)";
+                                                  VALUES (@CariID, 'Borc', datetime('now', 'localtime'), @Aciklama, @BorcTutari, 0, @BorcTutari)";
 
-                            using (var cmdInsert = new SqlCommand(sqlInsert, conn, transaction))
+                            using (var cmdInsert = new SQLiteCommand(sqlInsert, conn, transaction))
                             {
                                 cmdInsert.Parameters.AddWithValue("@CariID", cari.CariId);
                                 cmdInsert.Parameters.AddWithValue("@BorcTutari", borcTutari);
@@ -375,9 +382,9 @@ namespace MuhasebeOtomasyonu.Services
                     {
                         string sqlHareket = @"INSERT INTO CariHareketler 
                             (CariId, IslemTipi, IslemTarihi, Aciklama, Borc, Alacak, Tutar) 
-                            VALUES (@CariID, 'Borc', GETDATE(), @Aciklama, @Tutar, 0, @Tutar)";
+                            VALUES (@CariID, 'Borc', datetime('now', 'localtime'), @Aciklama, @Tutar, 0, @Tutar)";
 
-                        using (var cmdHareket = new SqlCommand(sqlHareket, conn, transaction))
+                        using (var cmdHareket = new SQLiteCommand(sqlHareket, conn, transaction))
                         {
                             cmdHareket.Parameters.AddWithValue("@CariID", cariId);
                             cmdHareket.Parameters.AddWithValue("@Tutar", tutar);
@@ -389,7 +396,7 @@ namespace MuhasebeOtomasyonu.Services
                                            SET ToplamBorc = ToplamBorc + @Tutar 
                                            WHERE Id = @CariID";
 
-                        using (var cmdCari = new SqlCommand(sqlCari, conn, transaction))
+                        using (var cmdCari = new SQLiteCommand(sqlCari, conn, transaction))
                         {
                             cmdCari.Parameters.AddWithValue("@CariID", cariId);
                             cmdCari.Parameters.AddWithValue("@Tutar", tutar);
@@ -408,29 +415,29 @@ namespace MuhasebeOtomasyonu.Services
             }
         }
 
-        private decimal GetEkstraBorclar(SqlConnection conn, int cariId)
+        private decimal GetEkstraBorclar(SQLiteConnection conn, int cariId)
         {
-            string sql = @"SELECT ISNULL(SUM(Tutar), 0) 
-                           FROM CariHareketler WITH (NOLOCK) 
+            string sql = @"SELECT COALESCE(SUM(Tutar), 0) 
+                           FROM CariHareketler 
                            WHERE CariId = @CariID 
                              AND IslemTipi = 'Borc' 
                              AND Aciklama NOT LIKE @OtomatikOnek";
-            using (var cmd = new SqlCommand(sql, conn))
+            using (var cmd = new SQLiteCommand(sql, conn))
             {
                 cmd.Parameters.AddWithValue("@CariID", cariId);
                 cmd.Parameters.AddWithValue("@OtomatikOnek", OtomatikAciklamaOneki + "%");
-                object result = cmd.ExecuteScalar();
+                object? result = cmd.ExecuteScalar();
                 return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
             }
         }
 
-        private decimal GetTahsilatToplam(SqlConnection conn, int cariId)
+        private decimal GetTahsilatToplam(SQLiteConnection conn, int cariId)
         {
-            string sql = "SELECT ISNULL(SUM(Tutar), 0) FROM CariHareketler WITH (NOLOCK) WHERE CariId = @CariID AND IslemTipi = 'Tahsilat'";
-            using (var cmd = new SqlCommand(sql, conn))
+            string sql = "SELECT COALESCE(SUM(Tutar), 0) FROM CariHareketler WHERE CariId = @CariID AND IslemTipi = 'Tahsilat'";
+            using (var cmd = new SQLiteCommand(sql, conn))
             {
                 cmd.Parameters.AddWithValue("@CariId", cariId);
-                object result = cmd.ExecuteScalar();
+                object? result = cmd.ExecuteScalar();
                 return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
             }
         }
@@ -446,9 +453,9 @@ namespace MuhasebeOtomasyonu.Services
                     : $"{aciklama} (Giren: {kullanici})";
 
                 string sql = @"INSERT INTO CariHareketler (CariId, IslemTipi, IslemTarihi, Aciklama, Borc, Alacak, Tutar) 
-                            VALUES (@CariID, 'Borc', GETDATE(), @Aciklama, @Tutar, 0, @Tutar)";
+                            VALUES (@CariID, 'Borc', datetime('now', 'localtime'), @Aciklama, @Tutar, 0, @Tutar)";
 
-                using (var cmd = new SqlCommand(sql, conn))
+                using (var cmd = new SQLiteCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("@CariID", cariId);
                     cmd.Parameters.AddWithValue("@Tutar", tutar);
@@ -470,9 +477,9 @@ namespace MuhasebeOtomasyonu.Services
                     : $"{aciklama} (Giren: {kullanici})";
 
                 string sql = @"INSERT INTO CariHareketler (CariId, IslemTipi, IslemTarihi, Aciklama, Borc, Alacak, Tutar) 
-                            VALUES (@CariID, 'Tahsilat', GETDATE(), @Aciklama, 0, @Tutar, @Tutar)";
+                            VALUES (@CariID, 'Tahsilat', datetime('now', 'localtime'), @Aciklama, 0, @Tutar, @Tutar)";
 
-                using (var cmd = new SqlCommand(sql, conn))
+                using (var cmd = new SQLiteCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("@CariID", cariId);
                     cmd.Parameters.AddWithValue("@Tutar", tutar);
