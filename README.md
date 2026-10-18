@@ -1,27 +1,35 @@
-# NetFinans - Cari & Otomasyon Yönetim Sistemi
+# NetFinans - Cari ve Muhasebe Yönetim Sistemi
 
-NetFinans, işletmelerin ve muhasebe birimlerinin cari hesap takibi, finansal süreç yönetimi ve dönemsel raporlama ihtiyaçlarını karşılamak üzere tasarlanmış masaüstü otomasyon çözümüdür.
-
----
-
-## 📌 Öne Çıkan Özellikler
-
-* **Cari Yönetimi:** Müşteri ve tedarikçi kartlarının oluşturulması, takibi ve yönetimi.
-* **Finansal Takip & Bakiye Hesaplama:** Borç/alacak takibi, net bakiye analizleri ve tahsilat kayıtları.
-* **Dönemsel Devir İşlemleri:** Yıl sonu devir süreçleri ve veri yönetim araçları.
-* **Raporlama:** Cari ekstre ve dönemsel özet rapor çıktıları.
-* **Güvenli Veri Depolama:** Yerel (local) veritabanı altyapısı ile yüksek veri güvenliği ve hızlı performans.
+NetFinans, muhasebe büroları ve işletmeler için geliştirilmiş; müşteri cari takibi, hizmet/satış borçlandırmaları, hızlı tahsilat işlemleri ve dönemlik (yıl sonu) devir süreçlerini yöneten masaüstü yazılımıdır.
 
 ---
 
-## 🛠️ Teknolojik Altyapı
+## 🚀 Öne Çıkan Özellikler
 
-* **Platform:** .NET 8.0 (C#)
-* **Veritabanı:** Microsoft SQL Server
-* **Mimari:** Modüler ve performans odaklı masaüstü mimarisi
+- **Cari Kart Yönetimi:** Müşteri/Cari kayıtları oluşturma, arama ve yıllık hizmet ücreti tanımlama.
+- **Hızlı Tahsilat ve Borç Ekleme:** Müşterilere özel hizmet/satış borç kaydı ve tahsilat girişleri.
+- **Dinamik Yıl Sonu Devir Süreci:**
+  - Önceki yıldan kalan net borç/alacak bakiyesinin yeni yıla otomatik devri (`Devir Bakiye`).
+  - `Devir Geri Al` mekanizması ile güvenli arşivleme ve geriye dönük işlem iptali.
+  - SQLite tabanlı dinamik dönem filtrelemesi (`strftime('%Y', IslemTarihi)`) ile mükerrer borç/tahsilat düşümlerinin önlenmesi.
+- **Cari Ekstre ve Detaylı Raporlama:** Müşterilerin geçmişe dönük borç/alacak hareketlerinin dökümü ve yürüyen bakiye takibi.
+- **Dinamik Dashboard ve Özet Kartları:** Dönem bazlı Toplam Borç, Toplam Alacak ve Net Kalan Bakiye göstergeleri.
 
 ---
 
-## 📄 Lisans & Kullanım
+## 🛠️ Teknoloji Yığını
 
-Bu proje ticari ve özel bir yazılımdır. Tüm hakları saklıdır. İzin alınmadan kopyalanamaz, çoğaltılamaz veya dağıtılamaz.
+- **Dil / Framework:** C# / .NET (Windows Forms)
+- **Veritabanı:** SQLite3 (Herhangi bir SQL Server kurulumu gerektirmeden bağımsız/standalone çalışır)
+- **Mimari / Pattern:** Katmanlı Mimari (Form, Service, Data/DbHelper)
+
+---
+
+## 📦 Kurulum ve Çalıştırma
+
+1. **Geliştirici Kurulumu (.NET SDK ile):**
+   ```bash
+   git clone [https://github.com/alatasyusuf521-commits/NetFinans.git](https://github.com/alatasyusuf521-commits/NetFinans.git)
+   cd NetFinans
+   dotnet build
+   dotnet run
