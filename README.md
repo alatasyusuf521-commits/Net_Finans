@@ -4,32 +4,27 @@ NetFinans, muhasebe büroları ve işletmeler için geliştirilmiş; müşteri c
 
 ---
 
-## 🚀 Öne Çıkan Özellikler
+## 📌 Proje Hakkında
+
+Bu proje, karmaşık veritabanı sunucu kurulumlarına (MSSQL vb.) ihtiyaç duymadan, tek bir klasör üzerinden bağımsız (standalone) olarak çalışabilen hafif ve güvenilir bir cari yönetim çözümüdür. SQLite altyapısı sayesinde veriler yerel dosyada tutulur ve taşınması oldukça kolaydır.
+
+---
+
+## 🚀 Temel İşlevler
 
 - **Cari Kart Yönetimi:** Müşteri/Cari kayıtları oluşturma, arama ve yıllık hizmet ücreti tanımlama.
-- **Hızlı Tahsilat ve Borç Ekleme:** Müşterilere özel hizmet/satış borç kaydı ve tahsilat girişleri.
-- **Dinamik Yıl Sonu Devir Süreci:**
-  - Önceki yıldan kalan net borç/alacak bakiyesinin yeni yıla otomatik devri (`Devir Bakiye`).
-  - `Devir Geri Al` mekanizması ile güvenli arşivleme ve geriye dönük işlem iptali.
-  - SQLite tabanlı dinamik dönem filtrelemesi (`strftime('%Y', IslemTarihi)`) ile mükerrer borç/tahsilat düşümlerinin önlenmesi.
-- **Cari Ekstre ve Detaylı Raporlama:** Müşterilerin geçmişe dönük borç/alacak hareketlerinin dökümü ve yürüyen bakiye takibi.
-- **Dinamik Dashboard ve Özet Kartları:** Dönem bazlı Toplam Borç, Toplam Alacak ve Net Kalan Bakiye göstergeleri.
+- **Borçlandırma ve Tahsilat:** Müşterilere özel hizmet/satış borç kaydı girme ve anlık tahsilat takibi.
+- **Otomatik Yıl Sonu Devri:** 
+  - Önceki yıldan kalan net bakiyeyi yeni yıla otomatik devir bakiyesi olarak aktarma.
+  - İhtiyaç halinde devri geriye alma (`Devir Geri Al`) ve verileri arşivden yükleme.
+  - Dönem tabanlı filtreleme sayesinde mükerrer hesaplamaların önüne geçme.
+- **Cari Ekstre:** Müşterilerin geçmişe dönük tüm borç/alacak hareketlerinin dökümü ve yürüyen bakiye takibi.
+- **Finansal Göstergeler:** Dönem bazlı Toplam Borç, Toplam Alacak ve Net Kalan Bakiye özet kartları.
 
 ---
 
-## 🛠️ Teknoloji Yığını
+## 🛠️ Teknik Mimari
 
-- **Dil / Framework:** C# / .NET (Windows Forms)
-- **Veritabanı:** SQLite3 (Herhangi bir SQL Server kurulumu gerektirmeden bağımsız/standalone çalışır)
-- **Mimari / Pattern:** Katmanlı Mimari (Form, Service, Data/DbHelper)
-
----
-
-## 📦 Kurulum ve Çalıştırma
-
-1. **Geliştirici Kurulumu (.NET SDK ile):**
-   ```bash
-   git clone [https://github.com/alatasyusuf521-commits/NetFinans.git](https://github.com/alatasyusuf521-commits/NetFinans.git)
-   cd NetFinans
-   dotnet build
-   dotnet run
+- **Platform:** C# / .NET (Windows Forms)
+- **Veritabanı:** SQLite3 (Sunucusuz, bağımsız veritabanı dosyası)
+- **Mimari:** Katmanlı Yapı (UI, Service, Data Access)
