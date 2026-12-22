@@ -111,12 +111,17 @@ namespace MuhasebeOtomasyonu.Forms
 
             try
             {
-                var mevcutAktif = _cariService.UnvanIleBul(cari.Unvan, aktifMi: true, haricCariId: cari.CariID);
+                var detayCari = _cariService.GetById(cari.CariID);
+                string unvan = (detayCari?.Unvan ?? cari.Unvan).Trim();
+                string yetkili = (detayCari?.YetkiliKisi ?? string.Empty).Trim();
+
+                var mevcutAktif = _cariService.UnvanVeYetkiliIleBul(unvan, yetkili, aktifMi: true, haricCariId: cari.CariID);
                 if (mevcutAktif != null)
                 {
+                    string yetkiliBilgi = string.IsNullOrEmpty(yetkili) ? "Belirtilmemiş" : yetkili;
                     MessageBox.Show(
-                        $"'{cari.Unvan.Trim()}' isimli aktif bir cari kartı zaten mevcut ({mevcutAktif.CariKodu}).\n\n" +
-                        "Bu kaydı geri yüklemek için önce aktif listedeki kaydın ünvanını değiştirin veya silin.",
+                        $"'{unvan}' (Yetkili: {yetkiliBilgi}) bilgilerine sahip aktif bir cari kartı zaten mevcut ({mevcutAktif.CariKodu}).\n\n" +
+                        "Bu kaydı geri yüklemek için önce aktif listedeki kaydın ünvanını/yetkilisini değiştirin veya silin.",
                         "Mükerrer Cari",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);

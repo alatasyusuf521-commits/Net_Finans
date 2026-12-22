@@ -260,10 +260,9 @@ namespace MuhasebeOtomasyonu.Services
                         }
                     }
 
-                    // Tüm hareketleri tarihe ve işlem türü önceliğine göre sırala (Borç > Tahsilat)
+                    // Tüm hareketleri kronolojik olarak sırala (Devir Bakiye daima en üstte)
                     hareketler = hareketler
-                        .OrderBy(h => h.IslemTarihi.Date)
-                        .ThenBy(h => h.IslemTuru == "Devir Bakiye" ? 0 : (h.Borc > 0 ? 1 : 2))
+                        .OrderBy(h => h.IslemTuru == "Devir Bakiye" ? 0 : 1)
                         .ThenBy(h => h.IslemTarihi)
                         .ThenBy(h => h.HareketID)
                         .ToList();

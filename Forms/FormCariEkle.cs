@@ -86,8 +86,6 @@ namespace MuhasebeOtomasyonu.Forms
 
                     numAylikUcret.Value = _existingCari.AylikUcret;
                     numDevirBakiye.Value = _existingCari.DevirBakiye;
-                    numToplamBorc.Value = _existingCari.ToplamBorc;
-                    numToplamTahsilat.Value = _existingCari.ToplamTahsilat;
                     numBorclanmaAySayisi.Value = _existingCari.BorclanmaAySayisi > 0 ? _existingCari.BorclanmaAySayisi : 1;
                 }
             }
@@ -160,15 +158,17 @@ namespace MuhasebeOtomasyonu.Forms
             }
 
             string unvan = txtUnvan.Text.Trim();
+            string yetkili = txtYetkili.Text.Trim();
+            string yetkiliBilgi = string.IsNullOrEmpty(yetkili) ? "Belirtilmemiş" : yetkili;
             int? haricCariId = _cariId > 0 ? _cariId : (int?)null;
 
             try
             {
-                var mevcutAktif = _cariService.UnvanIleBul(unvan, aktifMi: true, haricCariId: haricCariId);
+                var mevcutAktif = _cariService.UnvanVeYetkiliIleBul(unvan, yetkili, aktifMi: true, haricCariId: haricCariId);
                 if (mevcutAktif != null)
                 {
                     MessageBox.Show(
-                        $"'{unvan}' isimli bir cari kartı sistemde zaten kayıtlı ({mevcutAktif.CariKodu}).\n\nLütfen farklı bir ünvan giriniz.",
+                        $"'{unvan}' (Yetkili: {yetkiliBilgi}) bilgilerine sahip bir cari kartı sistemde zaten kayıtlı ({mevcutAktif.CariKodu}).\n\nLütfen ünvan veya yetkili kişi bilgisini kontrol ediniz.",
                         "Mükerrer Cari",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
@@ -177,12 +177,16 @@ namespace MuhasebeOtomasyonu.Forms
                     return false;
                 }
 
-                var mevcutSilinmis = _cariService.UnvanIleBul(unvan, aktifMi: false, haricCariId: haricCariId);
+                var mevcutSilinmis = _cariService.UnvanVeYetkiliIleBul(unvan, yetkili, aktifMi: false, haricCariId: haricCariId);
                 if (mevcutSilinmis != null)
                 {
+                    string silinmisYetkili = string.IsNullOrWhiteSpace(mevcutSilinmis.YetkiliKisi)
+                        ? "Belirtilmemiş"
+                        : mevcutSilinmis.YetkiliKisi.Trim();
+
                     var onay = MessageBox.Show(
-                        $"Çöp kutusunda '{mevcutSilinmis.Unvan.Trim()}' ({mevcutSilinmis.CariKodu}) isimli silinmiş bir cari kartı bulunuyor.\n\n" +
-                        "Bu ünvanla devam etmek istiyor musunuz?",
+                        $"Çöp kutusunda '{mevcutSilinmis.Unvan.Trim()}' (Yetkili: {silinmisYetkili}, {mevcutSilinmis.CariKodu}) isimli silinmiş bir cari kartı bulunuyor.\n\n" +
+                        "Bu bilgilerle devam etmek istiyor musunuz?",
                         "Çöp Kutusunda Aynı İsimde Kayıt",
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Question);
@@ -198,15 +202,13 @@ namespace MuhasebeOtomasyonu.Forms
                 if (_cariId > 0 && _existingCari != null)
                 {
                     _existingCari.Unvan = unvan;
-                    _existingCari.YetkiliKisi = txtYetkili.Text.Trim();
+                    _existingCari.YetkiliKisi = yetkili;
                     _existingCari.Telefon = txtTelefon.Text.Trim();
                     _existingCari.Eposta = txtEposta.Text.Trim();
                     _existingCari.Adres = txtAdres.Text.Trim();
                     _existingCari.AylikUcret = numAylikUcret.Value;
                     _existingCari.BorclanmaAySayisi = (int)numBorclanmaAySayisi.Value;
                     _existingCari.DevirBakiye = numDevirBakiye.Value;
-                    _existingCari.ToplamBorc = numToplamBorc.Value;
-                    _existingCari.ToplamTahsilat = numToplamTahsilat.Value;
 
                     if (_cariService.Guncelle(_existingCari))
                     {
@@ -221,15 +223,15 @@ namespace MuhasebeOtomasyonu.Forms
                     {
                         CariKodu = txtCariKodu.Text.Trim(),
                         Unvan = unvan,
-                        YetkiliKisi = txtYetkili.Text.Trim(),
+                        YetkiliKisi = yetkili,
                         Telefon = txtTelefon.Text.Trim(),
                         Eposta = txtEposta.Text.Trim(),
                         Adres = txtAdres.Text.Trim(),
                         AylikUcret = numAylikUcret.Value,
                         BorclanmaAySayisi = (int)numBorclanmaAySayisi.Value,
                         DevirBakiye = numDevirBakiye.Value,
-                        ToplamBorc = numToplamBorc.Value,
-                        ToplamTahsilat = numToplamTahsilat.Value
+                        ToplamBorc = 0,
+                        ToplamTahsilat = 0
                     };
 
                     if (_cariService.Ekle(yeniCari))

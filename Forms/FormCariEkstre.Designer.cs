@@ -54,9 +54,9 @@ namespace MuhasebeOtomasyonu.Forms
             this.btnYazdir.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnYazdir.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.btnYazdir.ForeColor = System.Drawing.Color.White;
-            this.btnYazdir.Location = new System.Drawing.Point(824, 18);
+            this.btnYazdir.Location = new System.Drawing.Point(774, 18);
             this.btnYazdir.Name = "btnYazdir";
-            this.btnYazdir.Size = new System.Drawing.Size(105, 36);
+            this.btnYazdir.Size = new System.Drawing.Size(155, 36);
             this.btnYazdir.TabIndex = 3;
             this.btnYazdir.Text = "🖨️ Yazdır / Rapor";
             this.btnYazdir.UseVisualStyleBackColor = false;
@@ -69,7 +69,7 @@ namespace MuhasebeOtomasyonu.Forms
             this.cmbCariler.FormattingEnabled = true;
             this.cmbCariler.Location = new System.Drawing.Point(440, 23);
             this.cmbCariler.Name = "cmbCariler";
-            this.cmbCariler.Size = new System.Drawing.Size(360, 25);
+            this.cmbCariler.Size = new System.Drawing.Size(310, 25);
             this.cmbCariler.TabIndex = 2;
             this.cmbCariler.SelectedIndexChanged += new System.EventHandler(this.cmbCariler_SelectedIndexChanged);
             // 

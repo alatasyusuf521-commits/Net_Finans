@@ -36,18 +36,12 @@ namespace MuhasebeOtomasyonu.Forms
             this.numBorclanmaAySayisi = new System.Windows.Forms.NumericUpDown();
             this.lblDevirBakiye = new System.Windows.Forms.Label();
             this.numDevirBakiye = new System.Windows.Forms.NumericUpDown();
-            this.lblToplamBorc = new System.Windows.Forms.Label();
-            this.numToplamBorc = new System.Windows.Forms.NumericUpDown();
-            this.lblToplamTahsilat = new System.Windows.Forms.Label();
-            this.numToplamTahsilat = new System.Windows.Forms.NumericUpDown();
             this.btnKaydet = new System.Windows.Forms.Button();
             this.btnIptal = new System.Windows.Forms.Button();
             this.btnPasifeAl = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.numAylikUcret)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numBorclanmaAySayisi)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numDevirBakiye)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.numToplamBorc)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.numToplamTahsilat)).BeginInit();
             this.SuspendLayout();
             // 
             // lblTitle
@@ -234,50 +228,6 @@ namespace MuhasebeOtomasyonu.Forms
             this.numDevirBakiye.TabIndex = 21;
             this.numDevirBakiye.ThousandsSeparator = true;
             // 
-            // lblToplamBorc
-            // 
-            this.lblToplamBorc.AutoSize = true;
-            this.lblToplamBorc.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
-            this.lblToplamBorc.Location = new System.Drawing.Point(22, 445);
-            this.lblToplamBorc.Name = "lblToplamBorc";
-            this.lblToplamBorc.Size = new System.Drawing.Size(121, 17);
-            this.lblToplamBorc.TabIndex = 22;
-            this.lblToplamBorc.Text = "Toplam Borç (TL):";
-            // 
-            // numToplamBorc
-            // 
-            this.numToplamBorc.DecimalPlaces = 2;
-            this.numToplamBorc.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
-            this.numToplamBorc.Location = new System.Drawing.Point(170, 442);
-            this.numToplamBorc.Maximum = new decimal(new int[] { 99999999, 0, 0, 0 });
-            this.numToplamBorc.Name = "numToplamBorc";
-            this.numToplamBorc.Size = new System.Drawing.Size(340, 25);
-            this.numToplamBorc.TabIndex = 23;
-            this.numToplamBorc.ThousandsSeparator = true;
-            this.numToplamBorc.ReadOnly = false;
-            this.numToplamBorc.BackColor = System.Drawing.Color.White;
-            // 
-            // lblToplamTahsilat
-            // 
-            this.lblToplamTahsilat.AutoSize = true;
-            this.lblToplamTahsilat.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
-            this.lblToplamTahsilat.Location = new System.Drawing.Point(22, 480);
-            this.lblToplamTahsilat.Name = "lblToplamTahsilat";
-            this.lblToplamTahsilat.Size = new System.Drawing.Size(141, 17);
-            this.lblToplamTahsilat.TabIndex = 24;
-            this.lblToplamTahsilat.Text = "Toplam Tahsilat (TL):";
-            // 
-            // numToplamTahsilat
-            // 
-            this.numToplamTahsilat.DecimalPlaces = 2;
-            this.numToplamTahsilat.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
-            this.numToplamTahsilat.Location = new System.Drawing.Point(170, 477);
-            this.numToplamTahsilat.Maximum = new decimal(new int[] { 99999999, 0, 0, 0 });
-            this.numToplamTahsilat.Name = "numToplamTahsilat";
-            this.numToplamTahsilat.Size = new System.Drawing.Size(340, 25);
-            this.numToplamTahsilat.TabIndex = 25;
-            this.numToplamTahsilat.ThousandsSeparator = true;
-            // 
             // btnKaydet
             // 
             this.btnKaydet.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(39)))), ((int)(((byte)(174)))), ((int)(((byte)(96)))));
@@ -285,10 +235,10 @@ namespace MuhasebeOtomasyonu.Forms
             this.btnKaydet.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnKaydet.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.btnKaydet.ForeColor = System.Drawing.Color.White;
-            this.btnKaydet.Location = new System.Drawing.Point(315, 525);
+            this.btnKaydet.Location = new System.Drawing.Point(315, 455);
             this.btnKaydet.Name = "btnKaydet";
             this.btnKaydet.Size = new System.Drawing.Size(130, 38);
-            this.btnKaydet.TabIndex = 26;
+            this.btnKaydet.TabIndex = 22;
             this.btnKaydet.Text = "💾 Kaydet";
             this.btnKaydet.UseVisualStyleBackColor = false;
             this.btnKaydet.Click += new System.EventHandler(this.btnKaydet_Click);
@@ -300,10 +250,10 @@ namespace MuhasebeOtomasyonu.Forms
             this.btnIptal.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnIptal.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.btnIptal.ForeColor = System.Drawing.Color.White;
-            this.btnIptal.Location = new System.Drawing.Point(205, 525);
+            this.btnIptal.Location = new System.Drawing.Point(205, 455);
             this.btnIptal.Name = "btnIptal";
             this.btnIptal.Size = new System.Drawing.Size(95, 38);
-            this.btnIptal.TabIndex = 27;
+            this.btnIptal.TabIndex = 23;
             this.btnIptal.Text = "❌ İptal";
             this.btnIptal.UseVisualStyleBackColor = false;
             this.btnIptal.Click += new System.EventHandler(this.btnIptal_Click);
@@ -315,10 +265,10 @@ namespace MuhasebeOtomasyonu.Forms
             this.btnPasifeAl.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnPasifeAl.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.btnPasifeAl.ForeColor = System.Drawing.Color.White;
-            this.btnPasifeAl.Location = new System.Drawing.Point(75, 525);
+            this.btnPasifeAl.Location = new System.Drawing.Point(75, 455);
             this.btnPasifeAl.Name = "btnPasifeAl";
             this.btnPasifeAl.Size = new System.Drawing.Size(115, 38);
-            this.btnPasifeAl.TabIndex = 28;
+            this.btnPasifeAl.TabIndex = 24;
             this.btnPasifeAl.Text = "🗑️ Pasife Al";
             this.btnPasifeAl.UseVisualStyleBackColor = false;
             this.btnPasifeAl.Visible = false;
@@ -328,14 +278,10 @@ namespace MuhasebeOtomasyonu.Forms
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(540, 585);
+            this.ClientSize = new System.Drawing.Size(540, 515);
             this.Controls.Add(this.btnPasifeAl);
             this.Controls.Add(this.btnIptal);
             this.Controls.Add(this.btnKaydet);
-            this.Controls.Add(this.numToplamTahsilat);
-            this.Controls.Add(this.lblToplamTahsilat);
-            this.Controls.Add(this.numToplamBorc);
-            this.Controls.Add(this.lblToplamBorc);
             this.Controls.Add(this.numDevirBakiye);
             this.Controls.Add(this.lblDevirBakiye);
             this.Controls.Add(this.numBorclanmaAySayisi);
@@ -365,8 +311,6 @@ namespace MuhasebeOtomasyonu.Forms
             ((System.ComponentModel.ISupportInitialize)(this.numAylikUcret)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numBorclanmaAySayisi)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numDevirBakiye)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.numToplamBorc)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.numToplamTahsilat)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
         }
@@ -392,10 +336,6 @@ namespace MuhasebeOtomasyonu.Forms
         private System.Windows.Forms.NumericUpDown numBorclanmaAySayisi;
         private System.Windows.Forms.Label lblDevirBakiye;
         private System.Windows.Forms.NumericUpDown numDevirBakiye;
-        private System.Windows.Forms.Label lblToplamBorc;
-        private System.Windows.Forms.NumericUpDown numToplamBorc;
-        private System.Windows.Forms.Label lblToplamTahsilat;
-        private System.Windows.Forms.NumericUpDown numToplamTahsilat;
         private System.Windows.Forms.Button btnKaydet;
         private System.Windows.Forms.Button btnIptal;
         private System.Windows.Forms.Button btnPasifeAl;

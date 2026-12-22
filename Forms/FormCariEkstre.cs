@@ -115,6 +115,7 @@ namespace MuhasebeOtomasyonu.Forms
                 if (dgvEkstre.Columns["HareketID"] != null) dgvEkstre.Columns["HareketID"].Visible = false;
                 if (dgvEkstre.Columns["CariID"] != null) dgvEkstre.Columns["CariID"].Visible = false;
                 if (dgvEkstre.Columns["CariUnvan"] != null) dgvEkstre.Columns["CariUnvan"].Visible = false;
+                if (dgvEkstre.Columns["IslemTipi"] != null) dgvEkstre.Columns["IslemTipi"].Visible = false;
 
                 if (dgvEkstre.Columns["IslemTarihi"] != null)
                 {

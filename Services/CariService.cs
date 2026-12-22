@@ -15,20 +15,21 @@ namespace MuhasebeOtomasyonu.Services
         private static readonly CultureInfo TrCulture = new CultureInfo("tr-TR");
         private static readonly StringComparer TrIgnoreCaseComparer = StringComparer.Create(TrCulture, true);
 
-        private static string UnvanTemizle(string? unvan)
+        private static string MetinTemizle(string? deger)
         {
-            return (unvan ?? string.Empty).Trim();
+            return (deger ?? string.Empty).Trim();
         }
 
-        public Cari? UnvanIleBul(string unvan, bool aktifMi, int? haricCariId = null)
+        public Cari? UnvanVeYetkiliIleBul(string unvan, string? yetkiliKisi, bool aktifMi, int? haricCariId = null)
         {
-            string temizUnvan = UnvanTemizle(unvan);
+            string temizUnvan = MetinTemizle(unvan);
             if (string.IsNullOrEmpty(temizUnvan))
                 return null;
 
+            string temizYetkili = MetinTemizle(yetkiliKisi);
             int durum = aktifMi ? 1 : 0;
             const string sql = @"
-                SELECT Id AS CariID, CariKod AS CariKodu, Unvan, Durum
+                SELECT Id AS CariID, CariKod AS CariKodu, Unvan, YetkiliKisi, Durum
                 FROM Cariler
                 WHERE Durum = @Durum
                   AND (@HaricCariId IS NULL OR Id != @HaricCariId);";
@@ -39,12 +40,13 @@ namespace MuhasebeOtomasyonu.Services
                 {
                     var kayitlar = conn.Query<Cari>(sql, new { Durum = durum, HaricCariId = haricCariId });
                     return kayitlar.FirstOrDefault(c =>
-                        TrIgnoreCaseComparer.Equals(UnvanTemizle(c.Unvan), temizUnvan));
+                        TrIgnoreCaseComparer.Equals(MetinTemizle(c.Unvan), temizUnvan) &&
+                        TrIgnoreCaseComparer.Equals(MetinTemizle(c.YetkiliKisi), temizYetkili));
                 }
             }
             catch (Exception ex)
             {
-                throw new Exception("Cari ünvan kontrolü yapılırken hata oluştu: " + ex.Message, ex);
+                throw new Exception("Cari ünvan ve yetkili kişi kontrolü yapılırken hata oluştu: " + ex.Message, ex);
             }
         }
 
@@ -212,12 +214,14 @@ namespace MuhasebeOtomasyonu.Services
 
         public bool Ekle(Cari cari)
         {
-            cari.Unvan = UnvanTemizle(cari.Unvan);
-            var mevcutAktif = UnvanIleBul(cari.Unvan, aktifMi: true);
+            cari.Unvan = MetinTemizle(cari.Unvan);
+            cari.YetkiliKisi = MetinTemizle(cari.YetkiliKisi);
+            var mevcutAktif = UnvanVeYetkiliIleBul(cari.Unvan, cari.YetkiliKisi, aktifMi: true);
             if (mevcutAktif != null)
             {
+                string yetkiliBilgi = string.IsNullOrEmpty(cari.YetkiliKisi) ? "Belirtilmemiş" : cari.YetkiliKisi;
                 throw new InvalidOperationException(
-                    $"'{cari.Unvan}' isimli bir cari kartı sistemde zaten kayıtlı ({mevcutAktif.CariKodu}). Lütfen farklı bir ünvan giriniz.");
+                    $"'{cari.Unvan}' (Yetkili: {yetkiliBilgi}) bilgilerine sahip bir cari kartı sistemde zaten kayıtlı ({mevcutAktif.CariKodu}). Lütfen farklı bir ünvan veya yetkili kişi giriniz.");
             }
 
             // INSERT sonrası yeni ID'yi last_insert_rowid() ile alıyoruz
@@ -271,12 +275,14 @@ namespace MuhasebeOtomasyonu.Services
 
         public bool Guncelle(Cari cari)
         {
-            cari.Unvan = UnvanTemizle(cari.Unvan);
-            var mevcutAktif = UnvanIleBul(cari.Unvan, aktifMi: true, haricCariId: cari.CariID);
+            cari.Unvan = MetinTemizle(cari.Unvan);
+            cari.YetkiliKisi = MetinTemizle(cari.YetkiliKisi);
+            var mevcutAktif = UnvanVeYetkiliIleBul(cari.Unvan, cari.YetkiliKisi, aktifMi: true, haricCariId: cari.CariID);
             if (mevcutAktif != null)
             {
+                string yetkiliBilgi = string.IsNullOrEmpty(cari.YetkiliKisi) ? "Belirtilmemiş" : cari.YetkiliKisi;
                 throw new InvalidOperationException(
-                    $"'{cari.Unvan}' isimli başka bir cari kartı sistemde zaten kayıtlı ({mevcutAktif.CariKodu}). Lütfen farklı bir ünvan giriniz.");
+                    $"'{cari.Unvan}' (Yetkili: {yetkiliBilgi}) bilgilerine sahip başka bir cari kartı sistemde zaten kayıtlı ({mevcutAktif.CariKodu}). Lütfen farklı bir ünvan veya yetkili kişi giriniz.");
             }
 
             const string sql = @"
@@ -289,10 +295,7 @@ namespace MuhasebeOtomasyonu.Services
                     Adres = @Adres,
                     AylikUcret = @AylikUcret,
                     BorclanmaAySayisi = @BorclanmaAySayisi,
-                    DevirBakiye = @DevirBakiye,
-                    ToplamBorc = @ToplamBorc,
-                    ToplamAlacak = @ToplamTahsilat,
-                    Bakiye = @Bakiye
+                    DevirBakiye = @DevirBakiye
                 WHERE Id = @CariID;";
 
             try
@@ -309,10 +312,7 @@ namespace MuhasebeOtomasyonu.Services
                         cari.Adres,
                         cari.AylikUcret,
                         cari.BorclanmaAySayisi,
-                        cari.DevirBakiye,
-                        cari.ToplamBorc,
-                        cari.ToplamTahsilat,
-                        Bakiye = cari.ToplamBorc - cari.ToplamTahsilat
+                        cari.DevirBakiye
                     };
 
                     int rows = conn.Execute(sql, parametreler);
@@ -362,11 +362,14 @@ namespace MuhasebeOtomasyonu.Services
             var cari = GetById(cariId);
             if (cari != null)
             {
-                var mevcutAktif = UnvanIleBul(cari.Unvan, aktifMi: true, haricCariId: cariId);
+                string temizUnvan = MetinTemizle(cari.Unvan);
+                string temizYetkili = MetinTemizle(cari.YetkiliKisi);
+                var mevcutAktif = UnvanVeYetkiliIleBul(temizUnvan, temizYetkili, aktifMi: true, haricCariId: cariId);
                 if (mevcutAktif != null)
                 {
+                    string yetkiliBilgi = string.IsNullOrEmpty(temizYetkili) ? "Belirtilmemiş" : temizYetkili;
                     throw new InvalidOperationException(
-                        $"'{UnvanTemizle(cari.Unvan)}' isimli aktif bir cari kartı zaten mevcut ({mevcutAktif.CariKodu}). Önce aktif kaydın ünvanını değiştirin veya silin.");
+                        $"'{temizUnvan}' (Yetkili: {yetkiliBilgi}) bilgilerine sahip aktif bir cari kartı zaten mevcut ({mevcutAktif.CariKodu}). Önce aktif kaydın ünvanını/yetkilisini değiştirin veya silin.");
                 }
             }
 
