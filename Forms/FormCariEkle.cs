@@ -159,11 +159,45 @@ namespace MuhasebeOtomasyonu.Forms
                 return false;
             }
 
+            string unvan = txtUnvan.Text.Trim();
+            int? haricCariId = _cariId > 0 ? _cariId : (int?)null;
+
             try
             {
+                var mevcutAktif = _cariService.UnvanIleBul(unvan, aktifMi: true, haricCariId: haricCariId);
+                if (mevcutAktif != null)
+                {
+                    MessageBox.Show(
+                        $"'{unvan}' isimli bir cari kartı sistemde zaten kayıtlı ({mevcutAktif.CariKodu}).\n\nLütfen farklı bir ünvan giriniz.",
+                        "Mükerrer Cari",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    txtUnvan.Focus();
+                    txtUnvan.SelectAll();
+                    return false;
+                }
+
+                var mevcutSilinmis = _cariService.UnvanIleBul(unvan, aktifMi: false, haricCariId: haricCariId);
+                if (mevcutSilinmis != null)
+                {
+                    var onay = MessageBox.Show(
+                        $"Çöp kutusunda '{mevcutSilinmis.Unvan.Trim()}' ({mevcutSilinmis.CariKodu}) isimli silinmiş bir cari kartı bulunuyor.\n\n" +
+                        "Bu ünvanla devam etmek istiyor musunuz?",
+                        "Çöp Kutusunda Aynı İsimde Kayıt",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+
+                    if (onay != DialogResult.Yes)
+                    {
+                        txtUnvan.Focus();
+                        txtUnvan.SelectAll();
+                        return false;
+                    }
+                }
+
                 if (_cariId > 0 && _existingCari != null)
                 {
-                    _existingCari.Unvan = txtUnvan.Text.Trim();
+                    _existingCari.Unvan = unvan;
                     _existingCari.YetkiliKisi = txtYetkili.Text.Trim();
                     _existingCari.Telefon = txtTelefon.Text.Trim();
                     _existingCari.Eposta = txtEposta.Text.Trim();
@@ -186,7 +220,7 @@ namespace MuhasebeOtomasyonu.Forms
                     var yeniCari = new Cari
                     {
                         CariKodu = txtCariKodu.Text.Trim(),
-                        Unvan = txtUnvan.Text.Trim(),
+                        Unvan = unvan,
                         YetkiliKisi = txtYetkili.Text.Trim(),
                         Telefon = txtTelefon.Text.Trim(),
                         Eposta = txtEposta.Text.Trim(),

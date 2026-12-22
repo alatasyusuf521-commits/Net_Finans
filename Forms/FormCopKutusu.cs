@@ -111,6 +111,18 @@ namespace MuhasebeOtomasyonu.Forms
 
             try
             {
+                var mevcutAktif = _cariService.UnvanIleBul(cari.Unvan, aktifMi: true, haricCariId: cari.CariID);
+                if (mevcutAktif != null)
+                {
+                    MessageBox.Show(
+                        $"'{cari.Unvan.Trim()}' isimli aktif bir cari kartı zaten mevcut ({mevcutAktif.CariKodu}).\n\n" +
+                        "Bu kaydı geri yüklemek için önce aktif listedeki kaydın ünvanını değiştirin veya silin.",
+                        "Mükerrer Cari",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+
                 if (_cariService.GeriYukle(cari.CariID))
                 {
                     MessageBox.Show("✅ Cari hesap başarıyla geri yüklendi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);

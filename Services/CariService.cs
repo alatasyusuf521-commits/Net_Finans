@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SQLite;
+using System.Globalization;
 using System.Linq;
 using Dapper;
 using MuhasebeOtomasyonu.Data;
@@ -11,6 +12,42 @@ namespace MuhasebeOtomasyonu.Services
 {
     public class CariService
     {
+        private static readonly CultureInfo TrCulture = new CultureInfo("tr-TR");
+        private static readonly StringComparer TrIgnoreCaseComparer = StringComparer.Create(TrCulture, true);
+
+        private static string UnvanTemizle(string? unvan)
+        {
+            return (unvan ?? string.Empty).Trim();
+        }
+
+        public Cari? UnvanIleBul(string unvan, bool aktifMi, int? haricCariId = null)
+        {
+            string temizUnvan = UnvanTemizle(unvan);
+            if (string.IsNullOrEmpty(temizUnvan))
+                return null;
+
+            int durum = aktifMi ? 1 : 0;
+            const string sql = @"
+                SELECT Id AS CariID, CariKod AS CariKodu, Unvan, Durum
+                FROM Cariler
+                WHERE Durum = @Durum
+                  AND (@HaricCariId IS NULL OR Id != @HaricCariId);";
+
+            try
+            {
+                using (var conn = DbHelper.GetConnection())
+                {
+                    var kayitlar = conn.Query<Cari>(sql, new { Durum = durum, HaricCariId = haricCariId });
+                    return kayitlar.FirstOrDefault(c =>
+                        TrIgnoreCaseComparer.Equals(UnvanTemizle(c.Unvan), temizUnvan));
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Cari ünvan kontrolü yapılırken hata oluştu: " + ex.Message, ex);
+            }
+        }
+
         public List<CariBakiyeView> Listele(int yil)
         {
             string sql = @"
@@ -175,6 +212,14 @@ namespace MuhasebeOtomasyonu.Services
 
         public bool Ekle(Cari cari)
         {
+            cari.Unvan = UnvanTemizle(cari.Unvan);
+            var mevcutAktif = UnvanIleBul(cari.Unvan, aktifMi: true);
+            if (mevcutAktif != null)
+            {
+                throw new InvalidOperationException(
+                    $"'{cari.Unvan}' isimli bir cari kartı sistemde zaten kayıtlı ({mevcutAktif.CariKodu}). Lütfen farklı bir ünvan giriniz.");
+            }
+
             // INSERT sonrası yeni ID'yi last_insert_rowid() ile alıyoruz
             const string sql = @"
                 INSERT INTO Cariler 
@@ -226,6 +271,14 @@ namespace MuhasebeOtomasyonu.Services
 
         public bool Guncelle(Cari cari)
         {
+            cari.Unvan = UnvanTemizle(cari.Unvan);
+            var mevcutAktif = UnvanIleBul(cari.Unvan, aktifMi: true, haricCariId: cari.CariID);
+            if (mevcutAktif != null)
+            {
+                throw new InvalidOperationException(
+                    $"'{cari.Unvan}' isimli başka bir cari kartı sistemde zaten kayıtlı ({mevcutAktif.CariKodu}). Lütfen farklı bir ünvan giriniz.");
+            }
+
             const string sql = @"
                 UPDATE Cariler 
                 SET 
@@ -305,6 +358,17 @@ namespace MuhasebeOtomasyonu.Services
         public bool GeriYukle(int cariId)
         {
             if (cariId <= 0) return false;
+
+            var cari = GetById(cariId);
+            if (cari != null)
+            {
+                var mevcutAktif = UnvanIleBul(cari.Unvan, aktifMi: true, haricCariId: cariId);
+                if (mevcutAktif != null)
+                {
+                    throw new InvalidOperationException(
+                        $"'{UnvanTemizle(cari.Unvan)}' isimli aktif bir cari kartı zaten mevcut ({mevcutAktif.CariKodu}). Önce aktif kaydın ünvanını değiştirin veya silin.");
+                }
+            }
 
             using (var conn = DbHelper.GetConnection())
             {
