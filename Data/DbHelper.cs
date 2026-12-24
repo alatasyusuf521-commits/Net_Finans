@@ -59,6 +59,16 @@ namespace MuhasebeOtomasyonu.Data
             }
         }
 
+        public static string GetDatabasePath()
+        {
+            return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NetFinans.db");
+        }
+
+        public static void ClearAllPools()
+        {
+            SQLiteConnection.ClearAllPools();
+        }
+
         public static SQLiteConnection GetConnection()
         {
             return new SQLiteConnection(GetConnectionString());

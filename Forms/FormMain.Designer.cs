@@ -19,6 +19,8 @@ namespace MuhasebeOtomasyonu.Forms
         {
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             this.pnlSidebar = new System.Windows.Forms.Panel();
+            this.btnMenuGeriYukle = new System.Windows.Forms.Button();
+            this.btnMenuYedekAl = new System.Windows.Forms.Button();
             this.btnMenuMuhasebe = new System.Windows.Forms.Button();
             this.btnMenuCari = new System.Windows.Forms.Button();
             this.pnlCikisWrapper = new System.Windows.Forms.Panel();
@@ -86,6 +88,8 @@ namespace MuhasebeOtomasyonu.Forms
             // pnlSidebar
             // 
             this.pnlSidebar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(38)))), ((int)(((byte)(55)))));
+            this.pnlSidebar.Controls.Add(this.btnMenuGeriYukle);
+            this.pnlSidebar.Controls.Add(this.btnMenuYedekAl);
             this.pnlSidebar.Controls.Add(this.btnMenuMuhasebe);
             this.pnlSidebar.Controls.Add(this.btnMenuCari);
             this.pnlSidebar.Controls.Add(this.pnlCikisWrapper);
@@ -95,6 +99,42 @@ namespace MuhasebeOtomasyonu.Forms
             this.pnlSidebar.Name = "pnlSidebar";
             this.pnlSidebar.Size = new System.Drawing.Size(230, 680);
             this.pnlSidebar.TabIndex = 0;
+            // 
+            // btnMenuGeriYukle
+            // 
+            this.btnMenuGeriYukle.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnMenuGeriYukle.Dock = System.Windows.Forms.DockStyle.Top;
+            this.btnMenuGeriYukle.FlatAppearance.BorderSize = 0;
+            this.btnMenuGeriYukle.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMenuGeriYukle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnMenuGeriYukle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(195)))), ((int)(((byte)(199)))));
+            this.btnMenuGeriYukle.Location = new System.Drawing.Point(0, 220);
+            this.btnMenuGeriYukle.Name = "btnMenuGeriYukle";
+            this.btnMenuGeriYukle.Padding = new System.Windows.Forms.Padding(15, 0, 0, 0);
+            this.btnMenuGeriYukle.Size = new System.Drawing.Size(230, 50);
+            this.btnMenuGeriYukle.TabIndex = 4;
+            this.btnMenuGeriYukle.Text = "♻️  Yedekten Geri Yükle";
+            this.btnMenuGeriYukle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnMenuGeriYukle.UseVisualStyleBackColor = true;
+            this.btnMenuGeriYukle.Click += new System.EventHandler(this.btnMenuGeriYukle_Click);
+            // 
+            // btnMenuYedekAl
+            // 
+            this.btnMenuYedekAl.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnMenuYedekAl.Dock = System.Windows.Forms.DockStyle.Top;
+            this.btnMenuYedekAl.FlatAppearance.BorderSize = 0;
+            this.btnMenuYedekAl.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMenuYedekAl.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnMenuYedekAl.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(195)))), ((int)(((byte)(199)))));
+            this.btnMenuYedekAl.Location = new System.Drawing.Point(0, 170);
+            this.btnMenuYedekAl.Name = "btnMenuYedekAl";
+            this.btnMenuYedekAl.Padding = new System.Windows.Forms.Padding(15, 0, 0, 0);
+            this.btnMenuYedekAl.Size = new System.Drawing.Size(230, 50);
+            this.btnMenuYedekAl.TabIndex = 3;
+            this.btnMenuYedekAl.Text = "💾  Yedek Al";
+            this.btnMenuYedekAl.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnMenuYedekAl.UseVisualStyleBackColor = true;
+            this.btnMenuYedekAl.Click += new System.EventHandler(this.btnMenuYedekAl_Click);
             // 
             // btnMenuMuhasebe
             // 
@@ -720,6 +760,7 @@ namespace MuhasebeOtomasyonu.Forms
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "NetFinans";
             this.Load += new System.EventHandler(this.FormMain_Load);
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.FormMain_FormClosing);
             this.pnlSidebar.ResumeLayout(false);
             this.pnlCikisWrapper.ResumeLayout(false);
             this.pnlLogo.ResumeLayout(false);
@@ -756,6 +797,8 @@ namespace MuhasebeOtomasyonu.Forms
         private System.Windows.Forms.Label lblLogoSubtitle;
         private System.Windows.Forms.Button btnMenuCari;
         private System.Windows.Forms.Button btnMenuMuhasebe;
+        private System.Windows.Forms.Button btnMenuYedekAl;
+        private System.Windows.Forms.Button btnMenuGeriYukle;
         private System.Windows.Forms.Panel pnlCikisWrapper;
         private System.Windows.Forms.Button btnMenuCikis;
         private System.Windows.Forms.Panel pnlMainContainer;

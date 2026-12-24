@@ -12,8 +12,10 @@ namespace MuhasebeOtomasyonu.Forms
     {
         private readonly CariService _cariService;
         private readonly MuhasebeService _muhasebeService;
+        private readonly BackupService _backupService;
         private List<CariBakiyeView> _cariListesi = new List<CariBakiyeView>();
         private int _aktifDonem = 2026;
+        private bool _otomatikYedekAtla = false;
 
         private readonly Color COLOR_ACTIVE_MENU = Color.FromArgb(41, 128, 185);
         private readonly Color COLOR_INACTIVE_MENU = Color.Transparent;
@@ -31,6 +33,7 @@ namespace MuhasebeOtomasyonu.Forms
             catch { }
             _cariService = new CariService();
             _muhasebeService = new MuhasebeService();
+            _backupService = new BackupService();
         }
 
         private void FormMain_Load(object sender, EventArgs e)
@@ -367,6 +370,104 @@ namespace MuhasebeOtomasyonu.Forms
 
                 pnlMuhasebeModul.BringToFront();
             }
+        }
+
+        private void btnMenuYedekAl_Click(object sender, EventArgs e)
+        {
+            using (var sfd = new SaveFileDialog())
+            {
+                sfd.Title = "Veritabanı Yedeği Kaydet";
+                sfd.Filter = "SQLite Veritabanı (*.db)|*.db";
+                sfd.DefaultExt = "db";
+                sfd.AddExtension = true;
+                sfd.FileName = $"NetFinans_Yedek_{DateTime.Now:yyyy-MM-dd_HH-mm}.db";
+
+                if (sfd.ShowDialog(this) != DialogResult.OK) return;
+
+                try
+                {
+                    _backupService.YedekAl(sfd.FileName);
+                    MessageBox.Show(
+                        $"Yedek alındı.\n\nKonum:\n{sfd.FileName}",
+                        "Yedekleme Başarılı",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        $"Yedek alınırken hata oluştu:\n{ex.Message}",
+                        "Yedekleme Hatası",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void btnMenuGeriYukle_Click(object sender, EventArgs e)
+        {
+            using (var ofd = new OpenFileDialog())
+            {
+                ofd.Title = "Geri Yüklenecek Yedek Dosyasını Seçin";
+                ofd.Filter = "SQLite Veritabanı (*.db)|*.db";
+                ofd.CheckFileExists = true;
+
+                try
+                {
+                    ofd.InitialDirectory = _backupService.GetOtomatikYedekKlasoru();
+                }
+                catch { }
+
+                if (ofd.ShowDialog(this) != DialogResult.OK) return;
+
+                if (!_backupService.YedekDosyasiGecerliMi(ofd.FileName, out string hataMesaji))
+                {
+                    MessageBox.Show(hataMesaji, "Geçersiz Yedek Dosyası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                var onay = MessageBox.Show(
+                    $"Seçilen yedek dosyası:\n{ofd.FileName}\n\n" +
+                    "Mevcut veritabanı bu yedekle değiştirilecektir.\n" +
+                    "İşlem öncesinde mevcut veritabanının otomatik bir güvenlik yedeği alınacaktır.\n\n" +
+                    "Geri yükleme sonrasında uygulama yeniden başlatılacaktır. Devam etmek istiyor musunuz?",
+                    "Yedekten Geri Yükleme Onayı",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (onay != DialogResult.Yes) return;
+
+                try
+                {
+                    _backupService.YedektenGeriYukle(ofd.FileName, out string guvenlikYedekYolu);
+                    _otomatikYedekAtla = true;
+
+                    MessageBox.Show(
+                        $"Yedek başarıyla geri yüklendi.\n\n" +
+                        $"Önceki veritabanı güvenlik yedeği:\n{guvenlikYedekYolu}\n\n" +
+                        "Uygulama şimdi yeniden başlatılacaktır.",
+                        "Geri Yükleme Başarılı",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+
+                    Application.Restart();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        $"Geri yükleme sırasında hata oluştu:\n{ex.Message}",
+                        "Geri Yükleme Hatası",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void FormMain_FormClosing(object? sender, FormClosingEventArgs e)
+        {
+            if (_otomatikYedekAtla) return;
+
+            _backupService.OtomatikYedekAl(maksimumAdet: 20);
         }
 
         private void btnMenuCikis_Click(object sender, EventArgs e)
