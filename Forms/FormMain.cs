@@ -38,8 +38,6 @@ namespace MuhasebeOtomasyonu.Forms
 
         private void FormMain_Load(object sender, EventArgs e)
         {
-            AylariYukle();
-            
             bool devirYapilmis = _cariService.DevirYapilmisMi();
             
             if (devirYapilmis)
@@ -78,9 +76,6 @@ namespace MuhasebeOtomasyonu.Forms
         {
             btnYeniCari.Enabled = true;
             btnYeniCari.BackColor = System.Drawing.Color.FromArgb(44, 62, 80);
-            
-            btnTahsilatGir.Enabled = true;
-            btnTahsilatGir.BackColor = System.Drawing.Color.FromArgb(39, 174, 96);
             
             btnSil.Enabled = true;
             btnSil.BackColor = System.Drawing.Color.FromArgb(192, 57, 43);
@@ -160,56 +155,6 @@ namespace MuhasebeOtomasyonu.Forms
             foreach (var y in yillar)
             {
                 cmbDonem.Items.Add(y.ToString());
-            }
-        }
-
-        private void AylariYukle()
-        {
-            if (clbAylar == null) return;
-
-            clbAylar.ItemCheck -= clbAylar_ItemCheck;
-            clbAylar.Items.Clear();
-
-            string[] aylar = { "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık" };
-            clbAylar.Items.AddRange(aylar);
-
-            int mevcutAyIndex = DateTime.Now.Month - 1;
-            if (mevcutAyIndex >= 0 && mevcutAyIndex < 12)
-            {
-                clbAylar.SetItemChecked(mevcutAyIndex, true);
-            }
-
-            clbAylar.ItemCheck += clbAylar_ItemCheck;
-        }
-
-        private void clbAylar_ItemCheck(object? sender, ItemCheckEventArgs e)
-        {
-            if (clbAylar == null) return;
-
-            int anlikSeciliSayi = clbAylar.CheckedItems.Count;
-
-            if (e.NewValue == CheckState.Checked && e.CurrentValue != CheckState.Checked)
-            {
-                anlikSeciliSayi++;
-            }
-            else if (e.NewValue == CheckState.Unchecked && e.CurrentValue == CheckState.Checked)
-            {
-                anlikSeciliSayi--;
-            }
-
-            ListeyiAySayisinaGoreYukle(anlikSeciliSayi);
-        }
-
-        private void ListeyiAySayisinaGoreYukle(int aySayisi)
-        {
-            try
-            {
-                var tumListe = _cariService.Listele(_aktifDonem);
-                DataGridGuncelle(tumListe);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Veriler yüklenirken bir hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

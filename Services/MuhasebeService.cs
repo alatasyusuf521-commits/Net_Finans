@@ -12,6 +12,8 @@ namespace MuhasebeOtomasyonu.Services
     {
         private const string OtomatikAciklamaOneki = "Otomatik Aylık Muhasebe Ücreti Borçlandırma";
 
+        // NOT: Eski tasarımdan kalma, şu an hiçbir ekrandan çağrılmayan metot.
+        // AylikUcret sütunu artık yıllık ücret olarak kullanıldığı için secilenAySayisi ile çarpım hatalı sonuç üretebilir.
         public List<Cari> CariHesaplariniGetir(int secilenAySayisi)
         {
             if (secilenAySayisi <= 0) secilenAySayisi = 1;
@@ -283,6 +285,8 @@ namespace MuhasebeOtomasyonu.Services
             return hareketler;
         }
 
+        // NOT: Eski tasarımdan kalma, şu an hiçbir ekrandan çağrılmayan metot.
+        // AylikUcret sütunu artık yıllık ücret olarak kullanıldığı için (AylikUcret * BorclanmaAySayisi) çarpımı hatalı borç üretebilir.
         public int TopluBorclandir()
         {
             int islenenSayisi = 0;

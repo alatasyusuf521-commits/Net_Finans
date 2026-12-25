@@ -86,7 +86,6 @@ namespace MuhasebeOtomasyonu.Forms
 
                     numAylikUcret.Value = _existingCari.AylikUcret;
                     numDevirBakiye.Value = _existingCari.DevirBakiye;
-                    numBorclanmaAySayisi.Value = _existingCari.BorclanmaAySayisi > 0 ? _existingCari.BorclanmaAySayisi : 1;
                 }
             }
             catch (Exception ex)
@@ -207,7 +206,6 @@ namespace MuhasebeOtomasyonu.Forms
                     _existingCari.Eposta = txtEposta.Text.Trim();
                     _existingCari.Adres = txtAdres.Text.Trim();
                     _existingCari.AylikUcret = numAylikUcret.Value;
-                    _existingCari.BorclanmaAySayisi = (int)numBorclanmaAySayisi.Value;
                     _existingCari.DevirBakiye = numDevirBakiye.Value;
 
                     if (_cariService.Guncelle(_existingCari))
@@ -228,7 +226,7 @@ namespace MuhasebeOtomasyonu.Forms
                         Eposta = txtEposta.Text.Trim(),
                         Adres = txtAdres.Text.Trim(),
                         AylikUcret = numAylikUcret.Value,
-                        BorclanmaAySayisi = (int)numBorclanmaAySayisi.Value,
+                        BorclanmaAySayisi = 1,
                         DevirBakiye = numDevirBakiye.Value,
                         ToplamBorc = 0,
                         ToplamTahsilat = 0

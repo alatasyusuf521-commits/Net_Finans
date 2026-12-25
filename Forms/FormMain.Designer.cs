@@ -42,8 +42,6 @@ namespace MuhasebeOtomasyonu.Forms
             this.lblGenelBorc = new System.Windows.Forms.Label();
             this.lblTitleBorc = new System.Windows.Forms.Label();
             this.pnlSearch = new System.Windows.Forms.Panel();
-            this.clbAylar = new System.Windows.Forms.CheckedListBox();
-            this.lblAySec = new System.Windows.Forms.Label();
             this.lblArama = new System.Windows.Forms.Label();
             this.txtArama = new System.Windows.Forms.TextBox();
             this.pnlHeaderCari = new System.Windows.Forms.Panel();
@@ -55,7 +53,6 @@ namespace MuhasebeOtomasyonu.Forms
             this.btnCopKutusu = new System.Windows.Forms.Button();
             this.btnSil = new System.Windows.Forms.Button();
             this.btnYeniCari = new System.Windows.Forms.Button();
-            this.btnTahsilatGir = new System.Windows.Forms.Button();
             this.btnEkstre = new System.Windows.Forms.Button();
             this.btnYenile = new System.Windows.Forms.Button();
             this.pnlMuhasebeModul = new System.Windows.Forms.Panel();
@@ -398,8 +395,6 @@ namespace MuhasebeOtomasyonu.Forms
             // pnlSearch
             // 
             this.pnlSearch.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(240)))), ((int)(((byte)(241)))));
-            this.pnlSearch.Controls.Add(this.clbAylar);
-            this.pnlSearch.Controls.Add(this.lblAySec);
             this.pnlSearch.Controls.Add(this.lblArama);
             this.pnlSearch.Controls.Add(this.txtArama);
             this.pnlSearch.Dock = System.Windows.Forms.DockStyle.Top;
@@ -407,30 +402,6 @@ namespace MuhasebeOtomasyonu.Forms
             this.pnlSearch.Name = "pnlSearch";
             this.pnlSearch.Size = new System.Drawing.Size(1100, 55);
             this.pnlSearch.TabIndex = 1;
-            // 
-            // clbAylar
-            // 
-            this.clbAylar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.clbAylar.CheckOnClick = true;
-            this.clbAylar.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.clbAylar.FormattingEnabled = true;
-            this.clbAylar.IntegralHeight = false;
-            this.clbAylar.Location = new System.Drawing.Point(900, 8);
-            this.clbAylar.Name = "clbAylar";
-            this.clbAylar.Size = new System.Drawing.Size(184, 40);
-            this.clbAylar.TabIndex = 3;
-            // 
-            // lblAySec
-            // 
-            this.lblAySec.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblAySec.AutoSize = true;
-            this.lblAySec.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblAySec.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
-            this.lblAySec.Location = new System.Drawing.Point(850, 20);
-            this.lblAySec.Name = "lblAySec";
-            this.lblAySec.Size = new System.Drawing.Size(46, 15);
-            this.lblAySec.TabIndex = 2;
-            this.lblAySec.Text = "Aylar:";
             // 
             // lblArama
             // 
@@ -465,7 +436,6 @@ namespace MuhasebeOtomasyonu.Forms
             this.pnlHeaderCari.Controls.Add(this.btnCopKutusu);
             this.pnlHeaderCari.Controls.Add(this.btnSil);
             this.pnlHeaderCari.Controls.Add(this.btnYeniCari);
-            this.pnlHeaderCari.Controls.Add(this.btnTahsilatGir);
             this.pnlHeaderCari.Controls.Add(this.btnEkstre);
             this.pnlHeaderCari.Controls.Add(this.btnYenile);
             this.pnlHeaderCari.Dock = System.Windows.Forms.DockStyle.Top;
@@ -518,7 +488,7 @@ namespace MuhasebeOtomasyonu.Forms
             this.btnYilSonuDevir.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnYilSonuDevir.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnYilSonuDevir.ForeColor = System.Drawing.Color.White;
-            this.btnYilSonuDevir.Location = new System.Drawing.Point(290, 12);
+            this.btnYilSonuDevir.Location = new System.Drawing.Point(387, 12);
             this.btnYilSonuDevir.Name = "btnYilSonuDevir";
             this.btnYilSonuDevir.Size = new System.Drawing.Size(118, 36);
             this.btnYilSonuDevir.TabIndex = 10;
@@ -534,7 +504,7 @@ namespace MuhasebeOtomasyonu.Forms
             this.btnDevirGeriAl.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDevirGeriAl.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnDevirGeriAl.ForeColor = System.Drawing.Color.White;
-            this.btnDevirGeriAl.Location = new System.Drawing.Point(411, 12);
+            this.btnDevirGeriAl.Location = new System.Drawing.Point(508, 12);
             this.btnDevirGeriAl.Name = "btnDevirGeriAl";
             this.btnDevirGeriAl.Size = new System.Drawing.Size(104, 36);
             this.btnDevirGeriAl.TabIndex = 8;
@@ -550,7 +520,7 @@ namespace MuhasebeOtomasyonu.Forms
             this.btnCopKutusu.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCopKutusu.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnCopKutusu.ForeColor = System.Drawing.Color.White;
-            this.btnCopKutusu.Location = new System.Drawing.Point(518, 12);
+            this.btnCopKutusu.Location = new System.Drawing.Point(615, 12);
             this.btnCopKutusu.Name = "btnCopKutusu";
             this.btnCopKutusu.Size = new System.Drawing.Size(98, 36);
             this.btnCopKutusu.TabIndex = 11;
@@ -566,7 +536,7 @@ namespace MuhasebeOtomasyonu.Forms
             this.btnSil.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSil.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnSil.ForeColor = System.Drawing.Color.White;
-            this.btnSil.Location = new System.Drawing.Point(619, 12);
+            this.btnSil.Location = new System.Drawing.Point(716, 12);
             this.btnSil.Name = "btnSil";
             this.btnSil.Size = new System.Drawing.Size(58, 36);
             this.btnSil.TabIndex = 9;
@@ -582,29 +552,13 @@ namespace MuhasebeOtomasyonu.Forms
             this.btnYeniCari.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnYeniCari.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnYeniCari.ForeColor = System.Drawing.Color.White;
-            this.btnYeniCari.Location = new System.Drawing.Point(680, 12);
+            this.btnYeniCari.Location = new System.Drawing.Point(777, 12);
             this.btnYeniCari.Name = "btnYeniCari";
             this.btnYeniCari.Size = new System.Drawing.Size(86, 36);
             this.btnYeniCari.TabIndex = 14;
             this.btnYeniCari.Text = "➕ Yeni Cari";
             this.btnYeniCari.UseVisualStyleBackColor = false;
             this.btnYeniCari.Click += new System.EventHandler(this.btnYeniCari_Click);
-            // 
-            // btnTahsilatGir
-            // 
-            this.btnTahsilatGir.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnTahsilatGir.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(39)))), ((int)(((byte)(174)))), ((int)(((byte)(96)))));
-            this.btnTahsilatGir.FlatAppearance.BorderSize = 0;
-            this.btnTahsilatGir.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnTahsilatGir.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnTahsilatGir.ForeColor = System.Drawing.Color.White;
-            this.btnTahsilatGir.Location = new System.Drawing.Point(769, 12);
-            this.btnTahsilatGir.Name = "btnTahsilatGir";
-            this.btnTahsilatGir.Size = new System.Drawing.Size(94, 36);
-            this.btnTahsilatGir.TabIndex = 13;
-            this.btnTahsilatGir.Text = "💵 Tahsilat Gir";
-            this.btnTahsilatGir.UseVisualStyleBackColor = false;
-            this.btnTahsilatGir.Click += new System.EventHandler(this.btnTahsilatGir_Click);
             // 
             // btnEkstre
             // 
@@ -812,14 +766,11 @@ namespace MuhasebeOtomasyonu.Forms
         private System.Windows.Forms.Button btnCopKutusu;
         private System.Windows.Forms.Button btnSil;
         private System.Windows.Forms.Button btnYeniCari;
-        private System.Windows.Forms.Button btnTahsilatGir;
         private System.Windows.Forms.Button btnEkstre;
         private System.Windows.Forms.Button btnYenile;
         private System.Windows.Forms.Panel pnlSearch;
         private System.Windows.Forms.Label lblArama;
         private System.Windows.Forms.TextBox txtArama;
-        private System.Windows.Forms.Label lblAySec;
-        private System.Windows.Forms.CheckedListBox clbAylar;
         private System.Windows.Forms.DataGridView dgvCariler;
         private System.Windows.Forms.Panel pnlFooter;
         private System.Windows.Forms.Panel pnlCardBorc;

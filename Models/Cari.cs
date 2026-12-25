@@ -21,6 +21,8 @@ namespace MuhasebeOtomasyonu.Models
         public decimal ToplamTahsilat { get; set; }
         public decimal KalanBakiye => ToplamBorc - ToplamTahsilat;
 
+        // NOT: Eski tasarımdan kalma, şu an çağrılmayan metot.
+        // AylikUcret sütunu artık yıllık ücret olarak kullanıldığı için (AylikUcret * BorclanmaAySayisi) çarpımı hatalı sonuç üretebilir.
         public void ToplamBorcHesapla()
         {
             if (AylikUcret < 0)
